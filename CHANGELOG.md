@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.0.3 ]
+
+**⬩ ui**
+
+- detailed unique tier icons for all ranks
+
+---
+
 ## [ v0.0.2 ]
 
 **⬩ whats new**
