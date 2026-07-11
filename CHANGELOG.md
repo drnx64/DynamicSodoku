@@ -2,6 +2,20 @@
 
 ---
 
+## [ v0.1.0 ]
+
+**⬩ whats new**
+
+- session persistence across reloads
+- mistake counter tracking
+
+**⬩ ui**
+
+- streak fire icon levels
+- rank-up animation polish
+
+---
+
 ## [ v0.0.5f ]
 
 **⬩ whats new**
