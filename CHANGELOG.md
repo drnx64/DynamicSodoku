@@ -2,6 +2,25 @@
 
 ---
 
+## [ v0.0.4f ]
+
+**⬩ whats new**
+
+- achievements system with unlock tracking
+- export and import player progress
+- auto dark mode and mute toggle
+- keyboard shortcuts setting and haptic feedback
+
+**⬩ bug fixes**
+
+- xp rebalance and cache fix
+
+**⬩ ui**
+
+- decorative rank svgs and interface polish
+
+---
+
 ## [ v0.0.3 ]
 
 **⬩ ui**
