@@ -2,6 +2,20 @@
 
 ---
 
+## [ v0.0.5f ]
+
+**⬩ whats new**
+
+- daily streak reward tracking
+- same-puzzle daily challenge mode
+- leaderboard with dicebear avatars
+
+**⬩ bug fixes**
+
+- refresh restore and achievement page split
+
+---
+
 ## [ v0.0.4f ]
 
 **⬩ whats new**
