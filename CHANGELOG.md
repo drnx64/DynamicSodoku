@@ -2,6 +2,20 @@
 
 ---
 
+## [ v0.0.2 ]
+
+**⬩ whats new**
+
+- rank journey and streak modal flows
+- backward ranking and best times tracking
+
+**⬩ ui**
+
+- loading screen, confetti, and interface polish
+- new rank tier icon assets
+
+---
+
 ## [ v0.0.1 ]
 
 **⬩ whats new**
