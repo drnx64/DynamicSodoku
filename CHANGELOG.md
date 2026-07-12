@@ -2,6 +2,30 @@
 
 ---
 
+## [ v0.1.1 ]
+
+**⬩ whats new**
+
+- generation screen blur and level animation
+
+**⬩ bug fixes**
+
+- achievement tabs visibility and layout
+- bonus circle vertical position
+
+**⬩ refactor**
+
+- replace mrv solver with bitmask row-major backtracking
+- split style.css into seven modular css files
+- rewrite seven-day bonus challenge system
+- remove old daily bonus system and dead code
+
+**⬩ ui**
+
+- random cell flashes while generating
+
+---
+
 ## [ v0.1.0 ]
 
 **⬩ whats new**
