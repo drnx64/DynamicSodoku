@@ -2,6 +2,19 @@
 
 ---
 
+## [ v0.1.10 ]
+
+**⬩ whats new**
+
+- level persistence and deterministic leaderboard
+
+**⬩ ui**
+
+- spectacular level animation redesign
+- remove pause blur effect
+
+---
+
 ## [ v0.1.9b ]
 
 **⬩ bug fixes**
