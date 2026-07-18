@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.2.5 ]
+
+**⬩ ui**
+
+- refine combo float easing
+
+---
+
 ## [ v0.2.4 ]
 
 **⬩ ui**
