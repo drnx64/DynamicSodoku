@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.1.1a ]
+
+**⬩ why**
+
+- keep local agent files out of git
+
+---
+
 ## [ v0.1.1 ]
 
 **⬩ whats new**
