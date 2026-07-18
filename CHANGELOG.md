@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.2.7 ]
+
+**⬩ ui**
+
+- set linear four-second combo float ascent
+
+---
+
 ## [ v0.2.6 ]
 
 **⬩ ui**
