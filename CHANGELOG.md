@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.2.8 ]
+
+**⬩ ui**
+
+- use 2.8s ease-out combo float
+
+---
+
 ## [ v0.2.7 ]
 
 **⬩ ui**
