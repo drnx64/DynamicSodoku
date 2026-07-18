@@ -2,6 +2,16 @@
 
 ---
 
+## [ v0.1.9b ]
+
+**⬩ bug fixes**
+
+- mistake system and generator fallback bugs
+- scoring and pause overlay bugs
+- bonus position and favicon fixes
+
+---
+
 ## [ v0.1.8d ]
 
 **⬩ whats new**
