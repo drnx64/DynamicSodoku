@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.2.2 ]
+
+**⬩ whats new**
+
+- floating combo text animation
+
+---
+
 ## [ v0.2.1 ]
 
 **⬩ whats new**
