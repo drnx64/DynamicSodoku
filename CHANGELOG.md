@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.1.3d ]
+
+**⬩ bug fixes**
+
+- reveal correct answer on wrong placement
+- remove mistake penalty for wrong placement
+
+---
+
 ## [ v0.1.2g ]
 
 **⬩ bug fixes**
