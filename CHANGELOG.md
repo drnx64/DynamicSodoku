@@ -2,6 +2,24 @@
 
 ---
 
+## [ v0.1.2f ]
+
+**⬩ whats new**
+
+- client error reporting module
+
+**⬩ bug fixes**
+
+- prevent unsolvable generator boards
+- improve mistake feedback and centering
+- resolve twenty-seven additional gameplay bugs
+
+**⬩ refactor**
+
+- remove leftover monolithic style sheet
+
+---
+
 ## [ v0.1.1a ]
 
 **⬩ why**
