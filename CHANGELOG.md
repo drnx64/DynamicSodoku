@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.1.6f ]
+
+**⬩ bug fixes**
+
+- blur board and numpad on pause
+
+---
+
 ## [ v0.1.6b ]
 
 **⬩ bug fixes**
