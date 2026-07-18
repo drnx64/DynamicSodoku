@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.2.4 ]
+
+**⬩ ui**
+
+- smooth upward combo float with fade
+
+---
+
 ## [ v0.2.3 ]
 
 **⬩ ui**
