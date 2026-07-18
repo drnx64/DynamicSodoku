@@ -2,6 +2,19 @@
 
 ---
 
+## [ v0.1.8d ]
+
+**⬩ whats new**
+
+- pause overlay with glassmorphism styling
+
+**⬩ bug fixes**
+
+- level animation timing and blur fix
+- board wrap and game header selectors
+
+---
+
 ## [ v0.1.7 ]
 
 **⬩ bug fixes**
