@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.2.0 ]
+
+**⬩ ui**
+
+- four spectacular level animations
+
+---
+
 ## [ v0.1.10 ]
 
 **⬩ whats new**
