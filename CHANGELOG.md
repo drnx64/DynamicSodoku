@@ -2,6 +2,20 @@
 
 ---
 
+## [ v0.1.6b ]
+
+**⬩ bug fixes**
+
+- toast no longer reveals correct answer
+- timer starts after level animation
+- fix update timer icon crash
+
+**⬩ ui**
+
+- game enter slide-up animation
+
+---
+
 ## [ v0.1.5f ]
 
 **⬩ whats new**
