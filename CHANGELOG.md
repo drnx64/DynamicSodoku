@@ -2,6 +2,19 @@
 
 ---
 
+## [ v0.2.1 ]
+
+**⬩ whats new**
+
+- combo system with streak feedback
+
+**⬩ ui**
+
+- super explosion effect
+- visible numpad glow
+
+---
+
 ## [ v0.2.0 ]
 
 **⬩ ui**
