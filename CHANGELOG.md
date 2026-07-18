@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.1.7 ]
+
+**⬩ bug fixes**
+
+- clear saved game on abandon for fresh next game
+
+---
+
 ## [ v0.1.6f ]
 
 **⬩ bug fixes**
