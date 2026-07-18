@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.2.2f ]
+
+**⬩ bug fixes**
+
+- anchor combo floater to board wrap
+
+---
+
 ## [ v0.2.2 ]
 
 **⬩ whats new**
