@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.2.3 ]
+
+**⬩ ui**
+
+- combo floater fire icon and label
+
+---
+
 ## [ v0.2.2f ]
 
 **⬩ bug fixes**
