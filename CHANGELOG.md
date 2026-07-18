@@ -2,6 +2,21 @@
 
 ---
 
+## [ v0.1.4d ]
+
+**⬩ whats new**
+
+- fallback generator validation
+- client error logging
+- escape key and accessibility improvements
+- performance cache for repeated work
+
+**⬩ refactor**
+
+- rank system refactor and css cleanup
+
+---
+
 ## [ v0.1.3d ]
 
 **⬩ bug fixes**
