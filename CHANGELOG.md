@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.1.2g ]
+
+**⬩ bug fixes**
+
+- show wrong placement in toast
+
+---
+
 ## [ v0.1.2f ]
 
 **⬩ whats new**
