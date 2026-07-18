@@ -2,6 +2,20 @@
 
 ---
 
+## [ v0.1.5f ]
+
+**⬩ whats new**
+
+- player name setting
+- timer pause icon and auto-pause navigation
+- confirm before leaving a game
+
+**⬩ bug fixes**
+
+- confetti overflow clipping fix
+
+---
+
 ## [ v0.1.4d ]
 
 **⬩ whats new**
