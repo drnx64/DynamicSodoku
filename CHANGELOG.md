@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.3.1 ]
+
+**⬩ whats new**
+
+- xor encode all localstorage blobs
+
+---
+
 ## [ v0.3.0 ]
 
 **⬩ whats new**
