@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.2.12 ]
+
+**⬩ whats new**
+
+- add sitemap and robots for indexing
+
+---
+
 ## [ v0.2.11a ]
 
 **⬩ why**
