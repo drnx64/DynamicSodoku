@@ -2,6 +2,18 @@
 
 ---
 
+## [ v0.2.11 ]
+
+**⬩ whats new**
+
+- one-click hint reveal
+
+**⬩ ui**
+
+- remove hint toast
+
+---
+
 ## [ v0.2.10 ]
 
 **⬩ whats new**
