@@ -2,6 +2,19 @@
 
 ---
 
+## [ v0.2.14 ]
+
+**⬩ whats new**
+
+- undo now costs five xp
+- xp integrity checks every thirty seconds
+
+**⬩ ui**
+
+- remove redo action and refresh eraser icon
+
+---
+
 ## [ v0.2.13 ]
 
 **⬩ whats new**
