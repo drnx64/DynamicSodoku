@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.2.13 ]
+
+**⬩ whats new**
+
+- pwa offline support with service worker and manifest
+- combo milestone sound effects
+
+---
+
 ## [ v0.2.12 ]
 
 **⬩ whats new**
