@@ -2,6 +2,18 @@
 
 ---
 
+## [ v0.2.15d ]
+
+**⬩ whats new**
+
+- protect all storage items with integrity vault
+
+**⬩ refactor**
+
+- dual-pass per-type encoding across storage
+
+---
+
 ## [ v0.2.14 ]
 
 **⬩ whats new**
