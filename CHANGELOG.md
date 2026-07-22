@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.2.11a ]
+
+**⬩ why**
+
+- release metadata version bump
+
+---
+
 ## [ v0.2.11 ]
 
 **⬩ whats new**
