@@ -2,6 +2,19 @@
 
 ---
 
+## [ v0.3.2 ]
+
+**⬩ whats new**
+
+- roman numeral daily calendar display
+
+**⬩ ui**
+
+- mistake overlay with x slam animation
+- shockwave rings and body shake effects
+
+---
+
 ## [ v0.3.1 ]
 
 **⬩ whats new**
