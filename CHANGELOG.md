@@ -2,6 +2,18 @@
 
 ---
 
+## [ v0.2.9 ]
+
+**⬩ whats new**
+
+- add erase button to keypad
+
+**⬩ ui**
+
+- remove numpad glow effect
+
+---
+
 ## [ v0.2.8 ]
 
 **⬩ ui**
