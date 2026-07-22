@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.3.0 ]
+
+**⬩ whats new**
+
+- xor encode saved game fields
+
+---
+
 ## [ v0.2.15d ]
 
 **⬩ whats new**
