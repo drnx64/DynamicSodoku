@@ -2,6 +2,19 @@
 
 ---
 
+## [ v0.2.10 ]
+
+**⬩ whats new**
+
+- second-chance shop and rank-down notification
+- pause guard and countdown timer
+
+**⬩ ui**
+
+- refined svg icon set
+
+---
+
 ## [ v0.2.9 ]
 
 **⬩ whats new**
