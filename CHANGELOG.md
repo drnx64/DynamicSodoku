@@ -2,6 +2,18 @@
 
 ---
 
+## [ v0.3.10 ]
+
+**⬩ whats new**
+
+- amplified mistake sound and seven-step haptic feedback
+
+**⬩ ui**
+
+- white flash, x slam, and violent shake effects
+
+---
+
 ## [ v0.3.9 ]
 
 **⬩ perf**
