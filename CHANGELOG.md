@@ -2,6 +2,19 @@
 
 ---
 
+## [ v0.3.7d ]
+
+**⬩ bug fixes**
+
+- fix coordinate nine-column grid alignment
+- move back button and header controls
+
+**⬩ ui**
+
+- responsive svg icon sizing
+
+---
+
 ## [ v0.3.6f ]
 
 **⬩ whats new**
