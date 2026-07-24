@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.3.3 ]
+
+**⬩ whats new**
+
+- board coordinates with visibility toggle
+- in-game settings overlay
+
+---
+
 ## [ v0.3.2 ]
 
 **⬩ whats new**
