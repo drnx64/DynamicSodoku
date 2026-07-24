@@ -2,6 +2,26 @@
 
 ---
 
+## [ v0.4.0d ]
+
+**⬩ whats new**
+
+- animated xp bar with live values
+- randomized xp by difficulty and rank-up overlay
+- developer console tools and rank-up preview
+- bottom xp labels with rank icons
+
+**⬩ bug fixes**
+
+- encodevault strips vault keys and comparison loops
+- initialize last rank name for menu badge
+
+**⬩ why**
+
+- surface xp progress and rank-up feedback clearly
+
+---
+
 ## [ v0.3.10 ]
 
 **⬩ whats new**

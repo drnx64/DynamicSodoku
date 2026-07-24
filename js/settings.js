@@ -1,7 +1,7 @@
 // ============================================================
 // 10. Settings
 // ============================================================
-const APP_VERSION = '0.3.10';
+const APP_VERSION = '0.4.0d';
 const APP_VERSION_DATE = '2026-07-24';
 
 const DEFAULT_SETTINGS = {
@@ -10,7 +10,7 @@ const DEFAULT_SETTINGS = {
   timerVisible: true, darkTheme: false, soundEnabled: true, autoClearNotes: true,
   hapticFeedback: true, autoDarkMode: true, keyboardShortcuts: true,
   colorTheme: 'default', soundTheme: 'classic', playerName: 'Player',
-  showCoordinates: false,
+  showCoordinates: true,
 };
 
 const SETTINGS_CATEGORIES = [
