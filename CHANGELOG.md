@@ -2,6 +2,19 @@
 
 ---
 
+## [ v0.3.5 ]
+
+**⬩ whats new**
+
+- theme and sound selectors in in-game settings
+
+**⬩ ui**
+
+- responsive coordinate font sizing
+- widen settings card layout
+
+---
+
 ## [ v0.3.4 ]
 
 **⬩ ui**
