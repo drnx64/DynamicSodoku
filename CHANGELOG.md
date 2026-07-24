@@ -2,6 +2,16 @@
 
 ---
 
+## [ v0.3.8 ]
+
+**⬩ ui**
+
+- move back button to page header top-left
+- place share and settings top right
+- remove old game header back button
+
+---
+
 ## [ v0.3.7d ]
 
 **⬩ bug fixes**
