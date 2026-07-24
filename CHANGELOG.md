@@ -2,6 +2,18 @@
 
 ---
 
+## [ v0.3.6f ]
+
+**⬩ whats new**
+
+- auto-candidates info modal with xp cost
+
+**⬩ bug fixes**
+
+- align coordinates with board padding
+
+---
+
 ## [ v0.3.5 ]
 
 **⬩ whats new**
