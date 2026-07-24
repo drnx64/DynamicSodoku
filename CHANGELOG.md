@@ -2,6 +2,16 @@
 
 ---
 
+## [ v0.3.4 ]
+
+**⬩ ui**
+
+- move coordinates outside board border
+- purple column headers and gold row numbers
+- prevent coordinate horizontal scrolling
+
+---
+
 ## [ v0.3.3 ]
 
 **⬩ whats new**

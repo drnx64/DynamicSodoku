@@ -1,7 +1,7 @@
 // ============================================================
 // 10. Settings
 // ============================================================
-const APP_VERSION = '0.3.3';
+const APP_VERSION = '0.3.4';
 const APP_VERSION_DATE = '2026-07-24';
 
 const DEFAULT_SETTINGS = {
@@ -322,8 +322,8 @@ function applySettings() {
   if (muteBtn) {
     muteBtn.classList.toggle('muted', !state.settings.soundEnabled);
   }
-  const bc = document.getElementById('boardCoords');
-  if (bc) bc.classList.toggle('hidden', !state.settings.showCoordinates);
+  const bc = document.getElementById('boardArea');
+  if (bc) bc.classList.toggle('hidden-coords', !state.settings.showCoordinates);
   if (state.board && state.board.length === 9) render();
 }
 
