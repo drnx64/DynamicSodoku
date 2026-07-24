@@ -2,6 +2,16 @@
 
 ---
 
+## [ v0.3.9 ]
+
+**⬩ perf**
+
+- remove radial gradient flash and extra drop shadows
+- simplify scale rings with contain strict
+- shorten animation durations and keyframes
+
+---
+
 ## [ v0.3.8 ]
 
 **⬩ ui**
