@@ -2,6 +2,18 @@
 
 ---
 
+## [ v0.4.1d ]
+
+**⬩ refactor**
+
+- update rank icon references across views
+
+**⬩ ui**
+
+- owl-to-dragon rank mascot svg set
+
+---
+
 ## [ v0.4.0d ]
 
 **⬩ whats new**
