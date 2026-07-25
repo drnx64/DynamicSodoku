@@ -2,6 +2,20 @@
 
 ---
 
+## [ v0.4.2f ]
+
+**⬩ whats new**
+
+- highlight wrong cells and completed houses
+- animate completed rows, columns, and boxes
+- restore completed house state when loading games
+
+**⬩ bug fixes**
+
+- keep completed-house animation timing consistent
+
+---
+
 ## [ v0.4.1d ]
 
 **⬩ refactor**
