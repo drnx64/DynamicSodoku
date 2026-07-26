@@ -2,6 +2,17 @@
 
 ---
 
+## [ v0.4.3 ]
+
+**⬩ whats new**
+
+- puzzle analyzer unlocked with xp
+- detect in-app browsers and guide users
+- redesign daily task interface
+- developer console command helpers
+
+---
+
 ## [ v0.4.2f ]
 
 **⬩ whats new**
