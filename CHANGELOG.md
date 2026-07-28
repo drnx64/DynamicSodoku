@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.4.8 ]
+
+**⬩ whats new**
+
+- add skeleton loading screen while js loads
+
+---
+
 ## [ v0.4.7 ]
 
 **⬩ whats new**
