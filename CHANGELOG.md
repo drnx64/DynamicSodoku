@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.4.7 ]
+
+**⬩ whats new**
+
+- add umami analytics script
+
+---
+
 ## [ v0.4.6 ]
 
 **⬩ whats new**
