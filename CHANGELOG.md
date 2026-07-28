@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.4.4 ]
+
+**⬩ whats new**
+
+- rebrand app as ascendoku
+
+---
+
 ## [ v0.4.3 ]
 
 **⬩ whats new**
