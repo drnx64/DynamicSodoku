@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.4.6 ]
+
+**⬩ whats new**
+
+- redirect github pages visitors to vercel app
+
+---
+
 ## [ v0.4.5 ]
 
 **⬩ whats new**
