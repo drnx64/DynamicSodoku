@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.4.5 ]
+
+**⬩ whats new**
+
+- finish ascendoku branding in docs and bot names
+
+---
+
 ## [ v0.4.4 ]
 
 **⬩ whats new**
