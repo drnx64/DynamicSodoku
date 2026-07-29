@@ -2,6 +2,22 @@
 
 ---
 
+## [ v0.4.9d ]
+
+**⬩ refactor**
+
+- remove service worker caching layer
+
+**⬩ perf**
+
+- virtual dom rendering and async puzzle worker
+
+**⬩ ui**
+
+- skeleton spinner loading feedback
+
+---
+
 ## [ v0.4.8 ]
 
 **⬩ whats new**
