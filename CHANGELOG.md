@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.5.3 ]
+
+**⬩ whats new**
+
+- use human names for visitor ids
+
+---
+
 ## [ v0.5.2d ]
 
 **⬩ bug fixes**
