@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.4.11 ]
+
+**⬩ whats new**
+
+- truncated referral link with full url copy
+
+---
+
 ## [ v0.4.10 ]
 
 **⬩ whats new**
