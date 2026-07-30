@@ -2,6 +2,18 @@
 
 ---
 
+## [ v0.5.1d ]
+
+**⬩ whats new**
+
+- track new visitors through discord notifications
+
+**⬩ refactor**
+
+- remove umami analytics integration
+
+---
+
 ## [ v0.5.0f ]
 
 **⬩ bug fixes**
