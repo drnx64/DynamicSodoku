@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.5.4f ]
+
+**⬩ bug fixes**
+
+- show full visitor id and hex tag
+
+---
+
 ## [ v0.5.4 ]
 
 **⬩ whats new**
