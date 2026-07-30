@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.5.2d ]
+
+**⬩ bug fixes**
+
+- separate new visitor alerts from referral credit
+- block bot traffic from referral tracking
+
+---
+
 ## [ v0.5.1d ]
 
 **⬩ whats new**
