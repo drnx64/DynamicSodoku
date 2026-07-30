@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.5.0f ]
+
+**⬩ bug fixes**
+
+- skip self-referral notifications when ids match
+
+---
+
 ## [ v0.5.0 ]
 
 **⬩ refactor**
