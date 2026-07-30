@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.4.11f ]
+
+**⬩ bug fixes**
+
+- send referral notifications through discord webhook
+
+---
+
 ## [ v0.4.11 ]
 
 **⬩ whats new**
