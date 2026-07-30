@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.5.4 ]
+
+**⬩ whats new**
+
+- readable visitor ids with hex tags
+- show only display name in discord alerts
+
+---
+
 ## [ v0.5.3 ]
 
 **⬩ whats new**
