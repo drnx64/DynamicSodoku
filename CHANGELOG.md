@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.5.0 ]
+
+**⬩ refactor**
+
+- embed webhooks as base64 and drop env dependency
+
+---
+
 ## [ v0.4.11f ]
 
 **⬩ bug fixes**
