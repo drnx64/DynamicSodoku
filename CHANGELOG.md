@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.4.10 ]
+
+**⬩ whats new**
+
+- viral referral link tracking system
+
+---
+
 ## [ v0.4.9d ]
 
 **⬩ refactor**
