@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.5.5 ]
+
+**⬩ whats new**
+
+- carry display name through address bar param
+- show full uuid and display name in discord
+
+---
+
 ## [ v0.5.4f ]
 
 **⬩ bug fixes**
