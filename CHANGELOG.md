@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.5.5f ]
+
+**⬩ bug fixes**
+
+- enforce first-referrer-wins and single credit per user
+
+---
+
 ## [ v0.5.5 ]
 
 **⬩ whats new**
