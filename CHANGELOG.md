@@ -2,6 +2,16 @@
 
 ---
 
+## [ v0.5.7 ]
+
+**⬩ whats new**
+
+- social meta tags open graph and json-ld
+- pwa manifest and og image assets
+- search and cache configuration files
+
+---
+
 ## [ v0.5.6 ]
 
 **⬩ whats new**
