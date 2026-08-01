@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.6.1 ]
+
+**⬩ ui**
+
+- polish win modal and action layout
+
+---
+
 ## [ v0.6.0 ]
 
 **⬩ whats new**
