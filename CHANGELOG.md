@@ -2,6 +2,16 @@
 
 ---
 
+## [ v0.6.3 ]
+
+**⬩ whats new**
+
+- schedule configurable daily reminder notifications
+- add reminder toggle and time settings
+- reschedule reminders after permission grant
+
+---
+
 ## [ v0.6.2 ]
 
 **⬩ whats new**
