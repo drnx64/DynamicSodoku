@@ -2,6 +2,16 @@
 
 ---
 
+## [ v0.6.2 ]
+
+**⬩ whats new**
+
+- streak freeze earning and shop purchase
+- auto-consume freeze to preserve streak
+- add freeze count and snowflake menu badge
+
+---
+
 ## [ v0.6.1 ]
 
 **⬩ ui**
