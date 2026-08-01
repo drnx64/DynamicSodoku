@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.6.6 ]
+
+**⬩ whats new**
+
+- full progress backup and restore
+- export and import via file or clipboard
+
+---
+
 ## [ v0.6.5 ]
 
 **⬩ ui**
