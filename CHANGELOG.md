@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.5.8 ]
+
+**⬩ whats new**
+
+- add google search console verification
+
+---
+
 ## [ v0.5.7 ]
 
 **⬩ whats new**
