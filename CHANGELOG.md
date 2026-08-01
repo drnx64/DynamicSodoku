@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.5.6 ]
+
+**⬩ whats new**
+
+- utm source tracking and share menu
+- platform-specific utm share tags
+
+---
+
 ## [ v0.5.5f ]
 
 **⬩ bug fixes**
