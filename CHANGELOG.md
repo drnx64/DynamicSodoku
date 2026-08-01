@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.6.5 ]
+
+**⬩ ui**
+
+- replace gear sliders snowflake icon sprites
+
+---
+
 ## [ v0.6.4 ]
 
 **⬩ whats new**
