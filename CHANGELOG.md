@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.6.0 ]
+
+**⬩ whats new**
+
+- one-time referral reward for new visitors
+- grant fifty xp and a free hint
+
+---
+
 ## [ v0.5.9 ]
 
 **⬩ whats new**
