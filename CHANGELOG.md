@@ -2,6 +2,16 @@
 
 ---
 
+## [ v0.5.9 ]
+
+**⬩ whats new**
+
+- seed-based beat-my-time challenge links
+- replayable seed generation for all modes
+- challenge mode with resume and custom win flow
+
+---
+
 ## [ v0.5.8 ]
 
 **⬩ whats new**
