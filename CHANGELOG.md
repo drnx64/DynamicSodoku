@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.6.4 ]
+
+**⬩ whats new**
+
+- custom difficulty tier and clue range dialog
+
+---
+
 ## [ v0.6.3 ]
 
 **⬩ whats new**
