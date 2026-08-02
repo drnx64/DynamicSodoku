@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.6.7 ]
+
+**⬩ whats new**
+
+- pwa offline support with service worker
+- install prompt and real app icons
+
+---
+
 ## [ v0.6.6 ]
 
 **⬩ whats new**

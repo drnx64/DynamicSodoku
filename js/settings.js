@@ -1,8 +1,8 @@
 // ============================================================
 // 10. Settings
 // ============================================================
-const APP_VERSION = '0.6.6';
-const APP_VERSION_DATE = '2026-08-01';
+const APP_VERSION = '0.6.7';
+const APP_VERSION_DATE = '2026-08-02';
 
 const DEFAULT_SETTINGS = {
   highlightSame: true, highlightPeers: true, highlightConflicts: true, highlightWrong: true,
