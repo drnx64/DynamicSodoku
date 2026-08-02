@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.7.2 ]
+
+**⬩ whats new**
+
+- low-power mode for low-end phones
+- clearer discord error report formatting
+
+---
+
 ## [ v0.7.1b ]
 
 **⬩ bug fixes**
