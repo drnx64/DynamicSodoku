@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.6.8 ]
+
+**⬩ whats new**
+
+- stream console command for random profile
+
+---
+
 ## [ v0.6.7 ]
 
 **⬩ whats new**
