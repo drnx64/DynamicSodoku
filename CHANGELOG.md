@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.7.5d ]
+
+**⬩ bug fixes**
+
+- fix tier-three generation failures
+- handle rejected thumbnail promises
+
+---
+
 ## [ v0.7.4f ]
 
 **⬩ bug fixes**
