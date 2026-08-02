@@ -2,6 +2,16 @@
 
 ---
 
+## [ v0.7.0b ]
+
+**⬩ bug fixes**
+
+- fix difficulty page responsive layout
+- correct discord reports and stream feedback
+- refresh service worker cache handling
+
+---
+
 ## [ v0.6.9 ]
 
 **⬩ whats new**
