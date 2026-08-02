@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.7.3 ]
+
+**⬩ ui**
+
+- redesign stats, leaderboard, achievements, and docs pages
+- add install banner and refreshed game layout
+
+---
+
 ## [ v0.7.2 ]
 
 **⬩ whats new**
