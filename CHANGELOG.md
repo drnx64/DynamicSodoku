@@ -2,6 +2,16 @@
 
 ---
 
+## [ v0.7.1b ]
+
+**⬩ bug fixes**
+
+- redo and daily leaderboard logic fixes
+- analyzer gate, stats, and accessibility corrections
+- css and layout issue cleanup
+
+---
+
 ## [ v0.7.0b ]
 
 **⬩ bug fixes**
