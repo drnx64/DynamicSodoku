@@ -1,7 +1,7 @@
 // ============================================================
 // 10. Settings
 // ============================================================
-const APP_VERSION = '0.6.8';
+const APP_VERSION = '0.6.9';
 const APP_VERSION_DATE = '2026-08-02';
 
 const DEFAULT_SETTINGS = {
@@ -13,6 +13,7 @@ const DEFAULT_SETTINGS = {
   showCoordinates: true, showCompleted: true,
   reducedAnimations: false,
   dailyReminder: false, dailyReminderTime: '20:00',
+  gridSize: 9,
 };
 
 const SETTINGS_CATEGORIES = [
@@ -382,7 +383,7 @@ function applySettings() {
   }
   const bc = document.getElementById('boardArea');
   if (bc) bc.classList.toggle('hidden-coords', !state.settings.showCoordinates);
-  if (state.board && state.board.length === 9) requestRender();
+  if (state.board && state.board.length === (state.size || 9)) requestRender();
   scheduleDailyReminder();
 }
 

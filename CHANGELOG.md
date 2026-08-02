@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.6.9 ]
+
+**⬩ whats new**
+
+- parametrized six-by-six board support
+- size-aware interface and saved progress
+
+---
+
 ## [ v0.6.8 ]
 
 **⬩ whats new**
