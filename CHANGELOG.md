@@ -2,6 +2,18 @@
 
 ---
 
+## [ v0.7.4f ]
+
+**⬩ bug fixes**
+
+- fix achievement and data logic bugs
+
+**⬩ ui**
+
+- remove redo button from game controls
+
+---
+
 ## [ v0.7.3 ]
 
 **⬩ ui**
