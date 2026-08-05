@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.7.7 ]
+
+**⬩ ui**
+
+- theme-aware board coordinate visibility
+
+---
+
 ## [ v0.7.6d ]
 
 **⬩ whats new**
