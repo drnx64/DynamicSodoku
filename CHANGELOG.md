@@ -2,6 +2,19 @@
 
 ---
 
+## [ v0.7.6d ]
+
+**⬩ whats new**
+
+- send telemetry for every visitor
+
+**⬩ bug fixes**
+
+- fix challenge win crash
+- harden service worker cache handling
+
+---
+
 ## [ v0.7.5d ]
 
 **⬩ bug fixes**
