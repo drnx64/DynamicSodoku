@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.7.8 ]
+
+**⬩ ui**
+
+- enlarge board coordinate labels and gutters
+
+---
+
 ## [ v0.7.7 ]
 
 **⬩ ui**
