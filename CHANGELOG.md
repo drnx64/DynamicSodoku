@@ -2,6 +2,15 @@
 
 ---
 
+## [ v0.7.10d ]
+
+**⬩ refactor**
+
+- rename daily activity and level progress helpers
+- align comments and webhook labels with usage insights
+
+---
+
 ## [ v0.7.9f ]
 
 **⬩ whats new**

@@ -75,11 +75,11 @@ function getBreadcrumbs() {
 }
 
 // ============================================================
-// Discord telemetry (DAU + level progress)
+// Discord usage insights (daily activity + level progress)
 // ============================================================
-var TELEMETRY_DAU_KEY = 'sudoku_dau_ping_date';
+var DAILY_ACTIVITY_KEY = 'sudoku_dau_ping_date';
 
-function _isTelemetryBot() {
+function _isAutomatedClient() {
   try {
     if (navigator.webdriver) return true;
     var ua = navigator.userAgent;
@@ -87,12 +87,12 @@ function _isTelemetryBot() {
   } catch (e) { return false; }
 }
 
-function _telemetryToday() {
+function _currentDateStamp() {
   var d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
-function _getTelemetryIdentity() {
+function _getClientIdentity() {
   var name = 'Guest';
   var id = 'unknown';
   try {
@@ -105,23 +105,23 @@ function _getTelemetryIdentity() {
   };
 }
 
-function _telemetryField(name, value, inline) {
+function _insightField(name, value, inline) {
   var v = (value === undefined || value === null || value === '') ? '-' : String(value);
   v = v.replace(/@(everyone|here)/gi, '@\u200b$1').slice(0, 1000);
   return { name: name, value: v, inline: !!inline };
 }
 
-function reportTelemetry(title, fields, color) {
-  if (!WEBHOOK_URL || _isTelemetryBot()) return;
-  var identity = _getTelemetryIdentity();
+function publishUsageInsight(title, fields, color) {
+  if (!WEBHOOK_URL || _isAutomatedClient()) return;
+  var identity = _getClientIdentity();
   var playerLabel = identity.name + (identity.id !== 'unknown' ? ' \u00b7 `' + identity.id.slice(0, 8) + '`' : '');
-  var allFields = [_telemetryField('Player', playerLabel, true)].concat((fields || []).map(function (f) {
-    return _telemetryField(f.name, f.value, f.inline);
+  var allFields = [_insightField('Player', playerLabel, true)].concat((fields || []).map(function (f) {
+    return _insightField(f.name, f.value, f.inline);
   }));
   var payload = {
     allowed_mentions: { parse: [] },
     embeds: [{
-      title: title || 'Ascendoku Telemetry',
+      title: title || 'Ascendoku Usage Insight',
       color: typeof color === 'number' ? color : 0x3b82f6,
       fields: allFields,
       footer: { text: 'Ascendoku v' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '?') },
@@ -138,11 +138,11 @@ function reportTelemetry(title, fields, color) {
   } catch (e) {}
 }
 
-function reportDAUPing() {
+function recordDailyActivity() {
   try {
-    if (_isTelemetryBot()) return;
-    var today = _telemetryToday();
-    if (localStorage.getItem(TELEMETRY_DAU_KEY) === today) return;
+    if (_isAutomatedClient()) return;
+    var today = _currentDateStamp();
+    if (localStorage.getItem(DAILY_ACTIVITY_KEY) === today) return;
     var s = (typeof stats !== 'undefined' && stats) ? stats : {};
     var st = (typeof streak !== 'undefined' && streak) ? streak : {};
     var rankName = 'Unranked';
@@ -157,7 +157,7 @@ function reportDAUPing() {
     try {
       if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) client = 'PWA';
     } catch (e) {}
-    reportTelemetry('\ud83d\udcc8 Daily Active User', [
+    publishUsageInsight('\ud83d\udcc8 Daily Active User', [
       { name: 'Rank', value: rankName + ' \u00b7 ' + (s.totalXp || 0) + ' XP', inline: true },
       { name: 'Highest Level', value: String(s.highestLevel || 1), inline: true },
       { name: 'Levels (E/M/H/I)', value: levels.easy + ' / ' + levels.medium + ' / ' + levels.hard + ' / ' + levels.impossible, inline: true },
@@ -165,11 +165,11 @@ function reportDAUPing() {
       { name: 'Streak', value: String(st.count || 0) + ' days', inline: true },
       { name: 'Client', value: client, inline: true }
     ], 0x22c55e);
-    localStorage.setItem(TELEMETRY_DAU_KEY, today);
+    localStorage.setItem(DAILY_ACTIVITY_KEY, today);
   } catch (e) {}
 }
 
-function reportLevelTelemetry(info) {
+function recordLevelProgress(info) {
   if (!info) return;
   var title = '\ud83c\udfaf Level Complete';
   if (info.mode === 'daily') title = '\ud83d\udcc5 Daily Challenge Solved';
@@ -185,7 +185,7 @@ function reportLevelTelemetry(info) {
   fields.push({ name: 'Total Games', value: String(info.totalGames || 0), inline: true });
   if (info.xpEarned !== undefined) fields.push({ name: 'XP Earned', value: '+' + info.xpEarned, inline: true });
   if (info.time !== undefined) fields.push({ name: 'Time', value: String(info.time) + 's', inline: true });
-  reportTelemetry(title, fields, 0xf59e0b);
+  publishUsageInsight(title, fields, 0xf59e0b);
 }
 
 function setupErrorReporting() {

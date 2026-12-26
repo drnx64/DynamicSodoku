@@ -38,7 +38,7 @@ function init() {
     }
   }
 
-  if (typeof reportDAUPing === 'function') reportDAUPing();
+  if (typeof recordDailyActivity === 'function') recordDailyActivity();
 
   setupSettings();
   setupInput();

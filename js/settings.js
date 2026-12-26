@@ -1,7 +1,7 @@
 // ============================================================
 // 10. Settings
 // ============================================================
-const APP_VERSION = '0.7.9f';
+const APP_VERSION = '0.7.10d';
 const APP_VERSION_DATE = '2026-12-26';
 
 const DEFAULT_SETTINGS = {

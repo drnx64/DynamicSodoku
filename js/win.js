@@ -103,8 +103,8 @@ function showWinDialog() {
   const newRank = getRank(stats.totalXp);
   const leveledUp = newRank.name !== prevRank.name;
   log('[win] stats updated', { score, comboMult, comboBonus, totalEarned, newTotalXp: stats.totalXp, prevRank: prevRank.name, newRank: newRank.name, leveledUp });
-  if (typeof reportLevelTelemetry === 'function') {
-    reportLevelTelemetry({
+  if (typeof recordLevelProgress === 'function') {
+    recordLevelProgress({
       difficulty: baseDiff,
       mode: state.isDaily ? 'daily' : (state.isChallenge ? 'challenge' : 'normal'),
       levelCompleted: levelCompleted,
