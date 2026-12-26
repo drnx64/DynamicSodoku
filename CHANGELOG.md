@@ -2,6 +2,24 @@
 
 ---
 
+## [ v0.7.9f ]
+
+**⬩ whats new**
+
+- jigsaw 9x9 shapes
+- storage schema migration with legacy save fallback
+- discord level and daily active user telemetry
+
+**⬩ bug fixes**
+
+- version bumps no longer reset saved progress
+
+**⬩ why**
+
+- preserve player levels across releases and track activity
+
+---
+
 ## [ v0.7.8 ]
 
 **⬩ ui**

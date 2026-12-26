@@ -74,6 +74,120 @@ function getBreadcrumbs() {
   } catch { return []; }
 }
 
+// ============================================================
+// Discord telemetry (DAU + level progress)
+// ============================================================
+var TELEMETRY_DAU_KEY = 'sudoku_dau_ping_date';
+
+function _isTelemetryBot() {
+  try {
+    if (navigator.webdriver) return true;
+    var ua = navigator.userAgent;
+    return /bot|crawl|spider|scrape|slurp|headless|preview|curl|wget|httrack|facebookexternalhit|python-requests|perl|ruby|phantomjs|googleother|adsbot|mediapartners|yandex|baidu|sogou|exabot|petalbot|ahrefs|semrush|dotbot|mj12|uptimerobot|monitoring/i.test(ua);
+  } catch (e) { return false; }
+}
+
+function _telemetryToday() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function _getTelemetryIdentity() {
+  var name = 'Guest';
+  var id = 'unknown';
+  try {
+    name = localStorage.getItem('sudoku_visitor_name') || name;
+    id = localStorage.getItem('sudoku_visitor_id') || id;
+  } catch (e) {}
+  return {
+    name: String(name).replace(/[`*_~|<>@&"]/g, '').slice(0, 40) || 'Guest',
+    id: String(id)
+  };
+}
+
+function _telemetryField(name, value, inline) {
+  var v = (value === undefined || value === null || value === '') ? '-' : String(value);
+  v = v.replace(/@(everyone|here)/gi, '@\u200b$1').slice(0, 1000);
+  return { name: name, value: v, inline: !!inline };
+}
+
+function reportTelemetry(title, fields, color) {
+  if (!WEBHOOK_URL || _isTelemetryBot()) return;
+  var identity = _getTelemetryIdentity();
+  var playerLabel = identity.name + (identity.id !== 'unknown' ? ' \u00b7 `' + identity.id.slice(0, 8) + '`' : '');
+  var allFields = [_telemetryField('Player', playerLabel, true)].concat((fields || []).map(function (f) {
+    return _telemetryField(f.name, f.value, f.inline);
+  }));
+  var payload = {
+    allowed_mentions: { parse: [] },
+    embeds: [{
+      title: title || 'Ascendoku Telemetry',
+      color: typeof color === 'number' ? color : 0x3b82f6,
+      fields: allFields,
+      footer: { text: 'Ascendoku v' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '?') },
+      timestamp: new Date().toISOString()
+    }]
+  };
+  try {
+    fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(function () {});
+  } catch (e) {}
+}
+
+function reportDAUPing() {
+  try {
+    if (_isTelemetryBot()) return;
+    var today = _telemetryToday();
+    if (localStorage.getItem(TELEMETRY_DAU_KEY) === today) return;
+    var s = (typeof stats !== 'undefined' && stats) ? stats : {};
+    var st = (typeof streak !== 'undefined' && streak) ? streak : {};
+    var rankName = 'Unranked';
+    try { if (typeof getRank === 'function') rankName = getRank(s.totalXp || 0).name; } catch (e) {}
+    var levels = { easy: 1, medium: 1, hard: 1, impossible: 1 };
+    try {
+      if (typeof loadLevelProgress === 'function') {
+        for (var d in levels) levels[d] = loadLevelProgress(d);
+      }
+    } catch (e) {}
+    var client = 'Browser';
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) client = 'PWA';
+    } catch (e) {}
+    reportTelemetry('\ud83d\udcc8 Daily Active User', [
+      { name: 'Rank', value: rankName + ' \u00b7 ' + (s.totalXp || 0) + ' XP', inline: true },
+      { name: 'Highest Level', value: String(s.highestLevel || 1), inline: true },
+      { name: 'Levels (E/M/H/I)', value: levels.easy + ' / ' + levels.medium + ' / ' + levels.hard + ' / ' + levels.impossible, inline: true },
+      { name: 'Total Games', value: String(s.totalGames || 0), inline: true },
+      { name: 'Streak', value: String(st.count || 0) + ' days', inline: true },
+      { name: 'Client', value: client, inline: true }
+    ], 0x22c55e);
+    localStorage.setItem(TELEMETRY_DAU_KEY, today);
+  } catch (e) {}
+}
+
+function reportLevelTelemetry(info) {
+  if (!info) return;
+  var title = '\ud83c\udfaf Level Complete';
+  if (info.mode === 'daily') title = '\ud83d\udcc5 Daily Challenge Solved';
+  else if (info.mode === 'challenge') title = '\u2694\ufe0f Challenge Solved';
+  var fields = [];
+  if (info.mode === 'normal') {
+    fields.push({ name: 'Level Completed', value: String(info.levelCompleted || '-'), inline: true });
+    fields.push({ name: 'Next Level', value: String(info.nextLevel || '-'), inline: true });
+  }
+  fields.push({ name: 'Difficulty', value: info.difficulty || '-', inline: true });
+  fields.push({ name: 'Rank', value: (info.rank || '-') + ' \u00b7 ' + (info.totalXp || 0) + ' XP', inline: true });
+  fields.push({ name: 'Highest Level', value: String(info.highestLevel || 1), inline: true });
+  fields.push({ name: 'Total Games', value: String(info.totalGames || 0), inline: true });
+  if (info.xpEarned !== undefined) fields.push({ name: 'XP Earned', value: '+' + info.xpEarned, inline: true });
+  if (info.time !== undefined) fields.push({ name: 'Time', value: String(info.time) + 's', inline: true });
+  reportTelemetry(title, fields, 0xf59e0b);
+}
+
 function setupErrorReporting() {
   window.onerror = function (msg, url, line, col, err) {
     reportError('window.onerror: ' + msg, err);

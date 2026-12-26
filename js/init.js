@@ -38,6 +38,8 @@ function init() {
     }
   }
 
+  if (typeof reportDAUPing === 'function') reportDAUPing();
+
   setupSettings();
   setupInput();
   setupNavigation();

@@ -7,12 +7,18 @@ function log(...args) {
   if (DEBUG) console.log('[engine]', ...args);
 }
 
-const GRID = { size: 9, boxH: 3, boxW: 3 };
+const GRID = { size: 9, boxH: 3, boxW: 3, regions: null, irregular: false };
 
-function setGridConfig(size, boxH, boxW) {
+function setGridConfig(size, boxH, boxW, regions) {
   GRID.size = size;
   GRID.boxH = boxH;
   GRID.boxW = boxW;
+  GRID.regions = regions || null;
+  GRID.irregular = !!regions;
+}
+
+function isIrregular() {
+  return GRID.irregular;
 }
 
 function allMask() {
@@ -20,6 +26,7 @@ function allMask() {
 }
 
 function boxCount() {
+  if (GRID.regions) return GRID.size;
   return (GRID.size / GRID.boxH) * (GRID.size / GRID.boxW);
 }
 
@@ -54,6 +61,7 @@ function shuffleArray(arr) {
 }
 
 function boxIndexOf(r, c) {
+  if (GRID.regions) return GRID.regions[r][c];
   const boxesPerRow = GRID.size / GRID.boxW;
   return Math.floor(r / GRID.boxH) * boxesPerRow + Math.floor(c / GRID.boxW);
 }
@@ -85,12 +93,18 @@ function getHouseCells(type, index) {
   } else if (type === "col") {
     for (let r = 0; r < GRID.size; r++) cells.push([r, index]);
   } else if (type === "box") {
-    const boxesPerRow = GRID.size / GRID.boxW;
-    const startR = Math.floor(index / boxesPerRow) * GRID.boxH;
-    const startC = (index % boxesPerRow) * GRID.boxW;
-    for (let dr = 0; dr < GRID.boxH; dr++) {
-      for (let dc = 0; dc < GRID.boxW; dc++) {
-        cells.push([startR + dr, startC + dc]);
+    if (GRID.regions) {
+      for (let r = 0; r < GRID.size; r++)
+        for (let c = 0; c < GRID.size; c++)
+          if (GRID.regions[r][c] === index) cells.push([r, c]);
+    } else {
+      const boxesPerRow = GRID.size / GRID.boxW;
+      const startR = Math.floor(index / boxesPerRow) * GRID.boxH;
+      const startC = (index % boxesPerRow) * GRID.boxW;
+      for (let dr = 0; dr < GRID.boxH; dr++) {
+        for (let dc = 0; dc < GRID.boxW; dc++) {
+          cells.push([startR + dr, startC + dc]);
+        }
       }
     }
   } else {
@@ -247,11 +261,20 @@ function countSolutions(values, limit = 2) {
       if (grid[r][i] === d) return false;
       if (grid[i][c] === d) return false;
     }
-    const boxR = Math.floor(r / bh) * bh;
-    const boxC = Math.floor(c / bw) * bw;
-    for (let dr = 0; dr < bh; dr++) {
-      for (let dc = 0; dc < bw; dc++) {
-        if (grid[boxR + dr][boxC + dc] === d) return false;
+    if (GRID.regions) {
+      const region = GRID.regions[r][c];
+      for (let rr = 0; rr < n; rr++) {
+        for (let cc = 0; cc < n; cc++) {
+          if (GRID.regions[rr][cc] === region && grid[rr][cc] === d) return false;
+        }
+      }
+    } else {
+      const boxR = Math.floor(r / bh) * bh;
+      const boxC = Math.floor(c / bw) * bw;
+      for (let dr = 0; dr < bh; dr++) {
+        for (let dc = 0; dc < bw; dc++) {
+          if (grid[boxR + dr][boxC + dc] === d) return false;
+        }
       }
     }
     return true;
@@ -1337,6 +1360,26 @@ const TIER_MAP = {
   ],
 };
 
+// Irregular (jigsaw) variant — drops techniques that rely on rectangular box
+// geometry (Unique Rectangle, Sue de Coq, Exocet) and are invalid for regions.
+const TIER_MAP_IRREGULAR = {
+  1: [techNakedSingles, techHiddenSingles],
+  2: [
+    techPointingPairs,
+    techClaimingPairs,
+    techNakedPairs,
+    techNakedTriples,
+    techNakedQuads,
+    techHiddenPairs,
+    techHiddenTriples,
+    techHiddenQuads,
+  ],
+  3: [techXWing, techSwordfish, techYWing, techXYZWing, techSimpleColoring],
+  4: [techDynamicForcingChains, techRegionForcingChains, techAlmostLockedSetsXZ],
+};
+
+const ACTIVE_TIER_MAP = () => (isIrregular() ? TIER_MAP_IRREGULAR : TIER_MAP);
+
 const TIER_NAMES = { 1: "Easy", 2: "Medium", 3: "Hard", 4: "Impossible" };
 
 /* =============================================================================
@@ -1353,7 +1396,7 @@ function runSolverWithRandomizedTechniques(grid, maxTier) {
     passes++;
 
     for (let tier = 1; tier <= maxTier; tier++) {
-      const techniques = shuffleArray(TIER_MAP[tier].slice());
+      const techniques = shuffleArray(ACTIVE_TIER_MAP()[tier].slice());
       let tierProgress = false;
 
       for (const technique of techniques) {
@@ -1398,6 +1441,7 @@ function runSolverWithRandomizedTechniques(grid, maxTier) {
  * ========================================================================== */
 
 function gradePuzzle(values) {
+  if (isIrregular()) return gradePuzzleIrregular(values);
   if (GRID.size !== 9) return gradePuzzleSmall(values);
   log('gradePuzzle: starting...');
   const grid = new SudokuGrid(values);
@@ -1412,6 +1456,31 @@ function gradePuzzle(values) {
   }
   const tier = Math.max(1, result.highestTier);
   log(`gradePuzzle: tier=${tier} (${TIER_NAMES[tier]})`);
+  return { solved: true, tier, difficultyName: TIER_NAMES[tier] };
+}
+
+function gradePuzzleIrregular(values) {
+  const n = GRID.size;
+  const total = n * n;
+  let clueCount = 0;
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (values[r][c] !== 0) clueCount++;
+    }
+  }
+  if (countSolutions(values, 2) !== 1) {
+    return {
+      solved: false,
+      tier: null,
+      difficultyName: "Unsolvable (requires guessing)",
+    };
+  }
+  let tier;
+  if (clueCount >= 33) tier = 1;
+  else if (clueCount >= 29) tier = 2;
+  else if (clueCount >= 25) tier = 3;
+  else tier = 4;
+  log(`gradePuzzleIrregular: clues=${clueCount} tier=${tier}`);
   return { solved: true, tier, difficultyName: TIER_NAMES[tier] };
 }
 
@@ -1450,11 +1519,20 @@ function isPlacementLegal(values, r, c, d) {
     if (values[r][i] === d) return false;
     if (values[i][c] === d) return false;
   }
-  const boxR = Math.floor(r / GRID.boxH) * GRID.boxH;
-  const boxC = Math.floor(c / GRID.boxW) * GRID.boxW;
-  for (let dr = 0; dr < GRID.boxH; dr++) {
-    for (let dc = 0; dc < GRID.boxW; dc++) {
-      if (values[boxR + dr][boxC + dc] === d) return false;
+  if (GRID.regions) {
+    const region = GRID.regions[r][c];
+    for (let rr = 0; rr < GRID.size; rr++) {
+      for (let cc = 0; cc < GRID.size; cc++) {
+        if (GRID.regions[rr][cc] === region && values[rr][cc] === d) return false;
+      }
+    }
+  } else {
+    const boxR = Math.floor(r / GRID.boxH) * GRID.boxH;
+    const boxC = Math.floor(c / GRID.boxW) * GRID.boxW;
+    for (let dr = 0; dr < GRID.boxH; dr++) {
+      for (let dc = 0; dc < GRID.boxW; dc++) {
+        if (values[boxR + dr][boxC + dc] === d) return false;
+      }
     }
   }
   return true;
@@ -1516,6 +1594,98 @@ function removeClues(solvedValues, targetClueCount) {
 }
 
 /* =============================================================================
+ * JIGSAW (IRREGULAR) REGION LAYOUTS
+ * ========================================================================== */
+
+function _regionConnected(regions, id) {
+  const n = regions.length;
+  const cells = [];
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < n; c++)
+      if (regions[r][c] === id) cells.push([r, c]);
+  if (cells.length === 0) return true;
+  const start = cells[0];
+  const seen = new Set([start[0] * n + start[1]]);
+  const queue = [start];
+  while (queue.length) {
+    const [r, c] = queue.shift();
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr, nc = c + dc;
+      if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
+      if (regions[nr][nc] !== id) continue;
+      const key = nr * n + nc;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      queue.push([nr, nc]);
+    }
+  }
+  return seen.size === cells.length;
+}
+
+// Build a random irregular (jigsaw) partition of an NxN grid into N connected
+// regions of N cells each. Starts from regular boxes, then performs random
+// diagonal swaps inside 2x2 squares (each swap keeps region sizes constant),
+// reverting any swap that would disconnect a region. Deterministic when the
+// global RNG is seeded.
+function generateJigsawLayout(size) {
+  size = size || 9;
+  const boxW = Math.round(Math.sqrt(size));
+  const boxH = size / boxW;
+  const regions = Array.from({ length: size }, () => Array(size).fill(0));
+  for (let r = 0; r < size; r++)
+    for (let c = 0; c < size; c++)
+      regions[r][c] = Math.floor(r / boxH) * (size / boxW) + Math.floor(c / boxW);
+
+  const rand = Math.random;
+  const attempts = size * size * 8;
+  for (let i = 0; i < attempts; i++) {
+    const r = Math.floor(rand() * (size - 1));
+    const c = Math.floor(rand() * (size - 1));
+    const a = regions[r][c];
+    const d = regions[r + 1][c + 1];
+    const b = regions[r][c + 1];
+    const cc = regions[r + 1][c];
+    if (a !== d || b !== cc || a === b) continue;
+
+    const snapA = a, snapB = b;
+    regions[r][c + 1] = a; regions[r + 1][c] = a;
+    regions[r][c] = b; regions[r + 1][c + 1] = b;
+    if (!_regionConnected(regions, a) || !_regionConnected(regions, b)) {
+      regions[r][c + 1] = snapB; regions[r + 1][c] = snapB;
+      regions[r][c] = snapA; regions[r + 1][c + 1] = snapA;
+    }
+  }
+  return regions;
+}
+
+function validateJigsawRegions(regions, size) {
+  const errors = [];
+  size = size || (regions && regions.length) || 9;
+  if (!Array.isArray(regions) || regions.length !== size) {
+    return { valid: false, errors: ['region map must be a ' + size + 'x' + size + ' array'] };
+  }
+  const counts = {};
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const id = regions[r][c];
+      if (typeof id !== 'number' || id < 0 || id >= size || !Number.isInteger(id)) {
+        errors.push('cell (' + r + ',' + c + ') has invalid region id: ' + id);
+        continue;
+      }
+      counts[id] = (counts[id] || 0) + 1;
+    }
+  }
+  const ids = Object.keys(counts).map(Number);
+  if (ids.length !== size) errors.push('expected ' + size + ' distinct regions, got ' + ids.length);
+  for (const id of ids) {
+    if (counts[id] !== size) errors.push('region ' + id + ' has ' + counts[id] + ' cells (expected ' + size + ')');
+    if (!_regionConnected(regions, id)) errors.push('region ' + id + ' is disconnected');
+  }
+  return { valid: errors.length === 0, errors: errors, counts: counts };
+}
+
+/* =============================================================================
  * PUZZLE GENERATOR
  * ========================================================================== */
 
@@ -1539,6 +1709,10 @@ function generateGamePuzzle(targetDifficulty, options = {}) {
   const isSmall = size !== 9;
   if (isSmall) {
     setGridConfig(size, 2, 3);
+  } else if (options.irregular) {
+    const layout = generateJigsawLayout(9);
+    validateJigsawRegions(layout, 9);
+    setGridConfig(9, 3, 3, layout);
   } else {
     setGridConfig(9, 3, 3);
   }
@@ -1587,6 +1761,8 @@ function generateGamePuzzle(targetDifficulty, options = {}) {
         solution: solved,
         clueCount,
         size,
+        regions: GRID.regions ? GRID.regions.map(r => r.slice()) : null,
+        irregular: GRID.irregular,
         difficulty: grade.tier,
         difficultyName: grade.difficultyName,
         attempts: attempt + 1,
@@ -1602,6 +1778,8 @@ function generateGamePuzzle(targetDifficulty, options = {}) {
           solution: solved,
           clueCount,
           size,
+          regions: GRID.regions ? GRID.regions.map(r => r.slice()) : null,
+          irregular: GRID.irregular,
           difficulty: grade.tier,
           difficultyName: grade.difficultyName,
           attempts: attempt + 1,
@@ -1621,6 +1799,8 @@ function generateGamePuzzle(targetDifficulty, options = {}) {
       solution: best.solution,
       clueCount: best.clueCount,
       size: best.size,
+      regions: best.regions,
+      irregular: best.irregular,
       difficulty: best.difficulty,
       difficultyName: best.difficultyName,
       attempts: best.attempts,
@@ -1674,10 +1854,17 @@ function isValidPlacement(board, row, col, val) {
     if (board[row][i] === val && i !== col) return false;
     if (board[i][col] === val && i !== row) return false;
   }
-  const br = Math.floor(row / GRID.boxH) * GRID.boxH, bc = Math.floor(col / GRID.boxW) * GRID.boxW;
-  for (let r = br; r < br + GRID.boxH; r++)
-    for (let c = bc; c < bc + GRID.boxW; c++)
-      if (board[r][c] === val && (r !== row || c !== col)) return false;
+  if (GRID.regions) {
+    const region = GRID.regions[row][col];
+    for (let r = 0; r < GRID.size; r++)
+      for (let c = 0; c < GRID.size; c++)
+        if (GRID.regions[r][c] === region && board[r][c] === val && (r !== row || c !== col)) return false;
+  } else {
+    const br = Math.floor(row / GRID.boxH) * GRID.boxH, bc = Math.floor(col / GRID.boxW) * GRID.boxW;
+    for (let r = br; r < br + GRID.boxH; r++)
+      for (let c = bc; c < bc + GRID.boxW; c++)
+        if (board[r][c] === val && (r !== row || c !== col)) return false;
+  }
   return true;
 }
 
@@ -1691,10 +1878,11 @@ function findConflicts(board) {
         if (i !== col && board[row][i] === v) { conflicts.add(row+','+col); conflicts.add(row+','+i); }
         if (i !== row && board[i][col] === v) { conflicts.add(row+','+col); conflicts.add(i+','+col); }
       }
-      const br = Math.floor(row / GRID.boxH) * GRID.boxH, bc = Math.floor(col / GRID.boxW) * GRID.boxW;
-      for (let r = br; r < br + GRID.boxH; r++)
-        for (let c = bc; c < bc + GRID.boxW; c++)
+      const addRegionConflicts = (cells) => {
+        for (const [r, c] of cells)
           if ((r !== row || c !== col) && board[r][c] === v) { conflicts.add(row+','+col); conflicts.add(r+','+c); }
+      };
+      addRegionConflicts(getHouseCells('box', boxIndexOf(row, col)));
     }
   return conflicts;
 }
@@ -1718,9 +1906,26 @@ function getCandidates(board, row, col) {
     cands.delete(board[row][i]);
     cands.delete(board[i][col]);
   }
-  const br = Math.floor(row / GRID.boxH) * GRID.boxH, bc = Math.floor(col / GRID.boxW) * GRID.boxW;
-  for (let r = br; r < br + GRID.boxH; r++)
-    for (let c = bc; c < bc + GRID.boxW; c++)
-      cands.delete(board[r][c]);
+  for (const [r, c] of getHouseCells('box', boxIndexOf(row, col))) cands.delete(board[r][c]);
   return cands;
+}
+
+/* =============================================================================
+ * DEV / TEST SURFACE
+ * Only exposed on the main thread (guarded for the worker).
+ * ========================================================================== */
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  window.AscendokuIrregular = {
+    generateLayout: generateJigsawLayout,
+    validate: validateJigsawRegions,
+    build: (layout) => {
+      validateJigsawRegions(layout, 9);
+      setGridConfig(9, 3, 3, layout);
+    },
+    buildAndValidate: () => {
+      const layout = generateJigsawLayout(9);
+      const v = validateJigsawRegions(layout, 9);
+      return { layout, ...v };
+    },
+  };
 }

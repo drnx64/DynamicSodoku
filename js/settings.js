@@ -1,8 +1,8 @@
 // ============================================================
 // 10. Settings
 // ============================================================
-const APP_VERSION = '0.7.8';
-const APP_VERSION_DATE = '2026-08-05';
+const APP_VERSION = '0.7.9f';
+const APP_VERSION_DATE = '2026-12-26';
 
 const DEFAULT_SETTINGS = {
   highlightSame: true, highlightPeers: true, highlightConflicts: true, highlightWrong: true,
@@ -14,6 +14,7 @@ const DEFAULT_SETTINGS = {
   reducedAnimations: false,
   dailyReminder: false, dailyReminderTime: '20:00',
   gridSize: 9,
+  irregularShapes: false,
 };
 
 const SETTINGS_CATEGORIES = [
@@ -60,7 +61,7 @@ const SETTINGS_CATEGORIES = [
       { key: 'autoClearNotes', label: 'Auto-clear notes' },
       { key: 'keyboardShortcuts', label: 'Keyboard shortcuts' },
       { key: 'showCoordinates', label: 'Show coordinates (A1-I9)' },
-      { key: 'showCompleted', label: 'Highlight completed rows/cols/boxes' },
+{ key: 'showCompleted', label: 'Highlight completed rows/cols/boxes' },
       { key: 'reducedAnimations', label: 'Reduced animations (low-end devices)' },
       { key: 'dailyReminder', label: 'Daily reminder (browser notifications)', type: 'toggle' },
       { key: 'dailyReminderTime', label: 'Reminder time', type: 'select', options: [

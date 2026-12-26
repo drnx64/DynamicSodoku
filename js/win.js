@@ -69,12 +69,14 @@ function showWinDialog() {
 
   const levelInfo = document.getElementById('winLevelInfo');
   const levelNum = document.getElementById('winLevelNum');
+  let levelCompleted = null;
   if (!state.isDaily && !state.isChallenge) {
     levelInfo.style.display = 'inline-block';
     levelNum.textContent = state.currentLevel;
     const diff = baseDiff;
     if (stats.highestLevel === undefined || state.currentLevel > stats.highestLevel) stats.highestLevel = state.currentLevel;
     if (state.currentLevel > (stats.highestLevelByDifficulty[diff] || 0)) stats.highestLevelByDifficulty[diff] = state.currentLevel;
+    levelCompleted = state.currentLevel;
     state.currentLevel++;
   } else {
     levelInfo.style.display = 'none';
@@ -101,6 +103,20 @@ function showWinDialog() {
   const newRank = getRank(stats.totalXp);
   const leveledUp = newRank.name !== prevRank.name;
   log('[win] stats updated', { score, comboMult, comboBonus, totalEarned, newTotalXp: stats.totalXp, prevRank: prevRank.name, newRank: newRank.name, leveledUp });
+  if (typeof reportLevelTelemetry === 'function') {
+    reportLevelTelemetry({
+      difficulty: baseDiff,
+      mode: state.isDaily ? 'daily' : (state.isChallenge ? 'challenge' : 'normal'),
+      levelCompleted: levelCompleted,
+      nextLevel: state.currentLevel,
+      highestLevel: stats.highestLevel || 1,
+      rank: newRank.name,
+      totalXp: stats.totalXp,
+      totalGames: stats.totalGames,
+      xpEarned: totalEarned,
+      time: state.timer
+    });
+  }
 
   const nextRank = getNextRank(stats.totalXp);
   const isMaxRank = nextRank.name === newRank.name;

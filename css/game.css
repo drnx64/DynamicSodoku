@@ -178,6 +178,17 @@ html.low-power .deco-bg svg {
   font-variant-numeric: tabular-nums;
   contain: layout style paint;
 }
+/* Irregular mode: distinct per-region tint (kept before peer/selected/etc
+   rules so selection/conflict highlights still win the cascade). */
+.cell.reg-0 { background-color: var(--reg-0); }
+.cell.reg-1 { background-color: var(--reg-1); }
+.cell.reg-2 { background-color: var(--reg-2); }
+.cell.reg-3 { background-color: var(--reg-3); }
+.cell.reg-4 { background-color: var(--reg-4); }
+.cell.reg-5 { background-color: var(--reg-5); }
+.cell.reg-6 { background-color: var(--reg-6); }
+.cell.reg-7 { background-color: var(--reg-7); }
+.cell.reg-8 { background-color: var(--reg-8); }
 .cell.given { font-weight: 700; color: var(--given); }
 .cell.user { color: var(--user); }
 .cell.selected {
@@ -248,6 +259,27 @@ html.low-power .deco-bg svg {
 .board-size-6 .cell[data-row="1"], .board-size-6 .cell[data-row="3"] { border-bottom-width: 2px; border-bottom-color: var(--grid-bold); }
 .board-size-6 .cell[data-row="0"] { border-top-width: 2px; border-top-color: var(--grid-bold); }
 .board-size-6 .cell[data-row="5"] { border-bottom-width: 2px; border-bottom-color: var(--grid-bold); }
+
+/* Irregular (jigsaw) mode: hide the fixed box separators, draw cell borders
+   per region edge instead. Thick outer frame still applies. */
+.board-irregular .cell[data-col="2"],
+.board-irregular .cell[data-col="5"],
+.board-irregular .cell[data-col="0"],
+.board-irregular .cell[data-col="8"],
+.board-irregular .cell[data-row="2"],
+.board-irregular .cell[data-row="5"],
+.board-irregular .cell[data-row="0"],
+.board-irregular .cell[data-row="8"] {
+  border-right-width: 0.5px;
+  border-left-width: 0.5px;
+  border-top-width: 0.5px;
+  border-bottom-width: 0.5px;
+  border-color: var(--grid-line);
+}
+.board-irregular .cell.b-reg-left { border-left-width: 2px; border-left-color: var(--grid-bold); }
+.board-irregular .cell.b-reg-right { border-right-width: 2px; border-right-color: var(--grid-bold); }
+.board-irregular .cell.b-reg-top { border-top-width: 2px; border-top-color: var(--grid-bold); }
+.board-irregular .cell.b-reg-bottom { border-bottom-width: 2px; border-bottom-color: var(--grid-bold); }
 
 #controls {
   width: 100%;

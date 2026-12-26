@@ -760,6 +760,41 @@
 .countdown-custom-input:focus { border-color:var(--accent); }
 .countdown-custom-label { font-size:13px; color:var(--text-muted); font-weight:500; }
 
+.pregame-toggle {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0 10px;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.pregame-toggle-label { font-size:13px; font-weight:600; color:var(--text); }
+.pregame-toggle.disabled { opacity:0.45; cursor:not-allowed; }
+.pregame-toggle-input { position:absolute; opacity:0; pointer-events:none; }
+.pregame-toggle-switch {
+  flex:none;
+  width:44px; height:24px;
+  border-radius:999px;
+  background:var(--border);
+  position:relative;
+  transition:background 0.18s;
+}
+.pregame-toggle-switch::after {
+  content:'';
+  position:absolute; top:3px; left:3px;
+  width:18px; height:18px;
+  border-radius:50%;
+  background:var(--card-bg);
+  box-shadow:0 1px 3px rgba(0,0,0,0.3);
+  transition:transform 0.18s;
+}
+.pregame-toggle-input:checked + .pregame-toggle-switch { background:var(--accent); }
+.pregame-toggle-input:checked + .pregame-toggle-switch::after { transform:translateX(12px); }
+.pregame-toggle:has(.pregame-toggle-input:checked) .pregame-toggle-label { color:var(--accent); }
+
 .theme-options { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
 .theme-option { padding:8px 4px; border:2px solid var(--border); border-radius:var(--radius-sm); font-size:11px; font-weight:600; cursor:pointer; transition:all 0.15s; color:var(--text); }
 .theme-option.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-glow); }

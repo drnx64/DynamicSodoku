@@ -11,8 +11,44 @@ const LS = {
   dailyState: 'sudoku_daily_state',
 };
 
+// Storage encryption key is fixed and independent of APP_VERSION. Bump
+// STORAGE_SCHEMA (and add a migration below) when save shapes change, never
+// APP_VERSION — displaying a new version must never make old saves unreadable.
+const STORAGE_SCHEMA = 1;
+const STORAGE_KEY_SEED = 'ascendoku-storage-v1';
+const LEGACY_APP_VERSIONS = [
+  '1.0.0', '1.0.1', '1.0.2', '1.1.0', '1.2.0', '1.3.0',
+  '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.8.0', '1.9.0',
+];
+
+function _keyForVersion(ver) {
+  return ver.split('').reduce((a, c) => a + c.charCodeAt(0), 17);
+}
 function _xorKey() {
-  try { return APP_VERSION.split('').reduce((a, c) => a + c.charCodeAt(0), 17); } catch(e) { return 17; }
+  try { return _keyForVersion(STORAGE_KEY_SEED); } catch(e) { return 17; }
+}
+const _LEGACY_XOR_KEYS = LEGACY_APP_VERSIONS.map(_keyForVersion);
+
+// Schema migrations. Keys are the target schema version. Each function
+// receives decoded data + storage type and returns the updated object.
+// Example for a future update:
+//   2: (data, type) => { data.newField = data.newField ?? 0; return data; },
+const STORAGE_MIGRATIONS = {};
+
+function _migrateData(data, type) {
+  let schema = data._schema || 0;
+  if (schema > STORAGE_SCHEMA) return data; // newer data than this build expects
+  while (schema < STORAGE_SCHEMA) {
+    const next = schema + 1;
+    const migrate = STORAGE_MIGRATIONS[next];
+    if (typeof migrate === 'function') {
+      const out = migrate(data, type);
+      if (out && typeof out === 'object') data = out;
+    }
+    schema = next;
+    data._schema = schema;
+  }
+  return data;
 }
 
 function encodeField(val) {
@@ -28,18 +64,29 @@ function encodeField(val) {
   } catch(e) { return val; }
 }
 
+function _decodeFieldWithKey(encoded, key) {
+  const raw = atob(encoded);
+  const buf = [];
+  for (let i = 0; i < raw.length; i++) {
+    buf.push(raw.charCodeAt(i) ^ (key + i) & 0xff);
+  }
+  return JSON.parse(String.fromCharCode(...buf));
+}
+
+function _decodeFieldInfo(encoded) {
+  if (typeof encoded !== 'string') return { value: encoded, legacy: false };
+  if (!/^[A-Za-z0-9+/=]+$/.test(encoded)) return { value: encoded, legacy: false };
+  const keys = [_xorKey(), ..._LEGACY_XOR_KEYS];
+  for (let i = 0; i < keys.length; i++) {
+    try {
+      return { value: _decodeFieldWithKey(encoded, keys[i]), legacy: i > 0 };
+    } catch(e) {}
+  }
+  return { value: encoded, legacy: false };
+}
+
 function decodeField(encoded) {
-  if (typeof encoded !== 'string') return encoded;
-  if (!/^[A-Za-z0-9+/=]+$/.test(encoded)) return encoded;
-  try {
-    const raw = atob(encoded);
-    const key = _xorKey();
-    const buf = [];
-    for (let i = 0; i < raw.length; i++) {
-      buf.push(raw.charCodeAt(i) ^ (key + i) & 0xff);
-    }
-    return JSON.parse(String.fromCharCode(...buf));
-  } catch(e) { return encoded; }
+  return _decodeFieldInfo(encoded).value;
 }
 
 function saveSettings() {
@@ -81,6 +128,8 @@ function saveGame() {
       started: state.started, selectedCell: state.selectedCell, isDaily: state.isDaily,
       isArchive: state.isArchive || false,
       size: state.size || 9,
+      regions: encodeField(state.regions),
+      irregular: !!state.irregular,
       isChallenge: state.isChallenge || false,
       challengeSeed: state.challengeSeed || null,
       challengeTarget: state.challengeTarget || null,
@@ -108,6 +157,16 @@ function loadGame() {
     state.givens = decodeField(data.givens);
     state.board = decodeField(data.board);
     state.size = data.size || 9;
+    if (data.regions) {
+      state.regions = decodeField(data.regions);
+      state.irregular = !!state.regions;
+    } else if (data.irregular) {
+      state.regions = decodeField(data.regions);
+      state.irregular = true;
+    } else {
+      state.regions = null;
+      state.irregular = false;
+    }
     if (typeof syncGridConfig === 'function') syncGridConfig();
     if (typeof rebuildBoardForSize === 'function') rebuildBoardForSize();
     state.notes = decodeField(data.notes).map(r => r.map(s => new Set(s)));
@@ -168,6 +227,8 @@ function saveDailyGame() {
       started: state.started, selectedCell: state.selectedCell,
       notesUsed: state.notesUsed, currentLevel: state.currentLevel,
       size: state.size || 9,
+      regions: encodeField(state.regions),
+      irregular: !!state.irregular,
     };
     saveWithVault(LS.dailyState, data, 'dailyState');
   } catch(e) { log('[storage] saveDailyGame error', e); }
@@ -182,6 +243,16 @@ function loadDailyGame() {
     state.givens = decodeField(data.givens);
     state.board = decodeField(data.board);
     state.size = data.size || 9;
+    if (data.regions) {
+      state.regions = decodeField(data.regions);
+      state.irregular = !!state.regions;
+    } else if (data.irregular) {
+      state.regions = decodeField(data.regions);
+      state.irregular = true;
+    } else {
+      state.regions = null;
+      state.irregular = false;
+    }
     if (typeof syncGridConfig === 'function') syncGridConfig();
     if (typeof rebuildBoardForSize === 'function') rebuildBoardForSize();
     state.notes = decodeField(data.notes).map(r => r.map(s => new Set(s)));
@@ -976,28 +1047,41 @@ function loadWithVault(key, type, defaults) {
     const raw = localStorage.getItem(key);
     if (!raw) return defaults;
     let data;
+    let usedLegacyKey = false;
+    let needsRewrite = false;
     if (/^[A-Za-z0-9+/=]+$/.test(raw)) {
-      data = decodeField(raw);
+      const decoded = _decodeFieldInfo(raw);
+      usedLegacyKey = decoded.legacy;
+      data = decoded.value;
       if (!data || typeof data !== 'object') return defaults;
     } else {
       data = JSON.parse(raw);
     }
     const vault = data._vault;
-    if (!vault) { log('[storage] no vault found for', { key, type }); return data; }
-    const decoded = decodeVault(vault);
-    if (!decoded) { log('[storage] vault decode failed for', { key, type }); return data; }
-    let tampered = false;
-    for (const k of Object.keys(decoded)) {
-      if (k === '_vault') continue;
-      if (decoded[k] !== undefined && JSON.stringify(decoded[k]) !== JSON.stringify(data[k])) {
-        log('[storage] tamper detected for', { key, field: k, vault: decoded[k], stored: data[k] });
-        data[k] = decoded[k];
-        tampered = true;
+    if (!vault) {
+      log('[storage] no vault found for', { key, type });
+      needsRewrite = true;
+    } else {
+      const decoded = decodeVault(vault);
+      if (!decoded) {
+        log('[storage] vault decode failed for', { key, type });
+      } else {
+        let tampered = false;
+        for (const k of Object.keys(decoded)) {
+          if (k === '_vault') continue;
+          if (decoded[k] !== undefined && JSON.stringify(decoded[k]) !== JSON.stringify(data[k])) {
+            log('[storage] tamper detected for', { key, field: k, vault: decoded[k], stored: data[k] });
+            data[k] = decoded[k];
+            tampered = true;
+          }
+        }
+        if (tampered) needsRewrite = true;
       }
     }
-    if (tampered) {
-      data._vault = encodeVault(data, type);
-      localStorage.setItem(key, encodeField(data));
+    const schemaBefore = data._schema || 0;
+    data = _migrateData(data, type);
+    if (needsRewrite || usedLegacyKey || schemaBefore !== STORAGE_SCHEMA) {
+      saveWithVault(key, data, type);
     }
     return data;
   } catch(e) { log('[storage] loadWithVault error', e, { key, type }); return defaults; }

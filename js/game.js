@@ -12,6 +12,7 @@ function emptyNotes(size) {
 function syncGridConfig() {
   const s = state.size || 9;
   if (s === 6) setGridConfig(6, 2, 3);
+  else if (state.regions) setGridConfig(9, 3, 3, state.regions);
   else setGridConfig(9, 3, 3);
 }
 function toRoman(n) {
@@ -24,6 +25,8 @@ function toRoman(n) {
 
 const state = {
   size: 9,
+  regions: null,
+  irregular: false,
   solution: emptyGrid(), givens: emptyGrid(), board: emptyGrid(), notes: emptyNotes(),
   history: [], historyIdx: -1,
   selectedCell: null, notesMode: false,
@@ -619,9 +622,10 @@ function initNewGame(difficulty, isDaily, startLevel, seedDate, challengeData, i
   }
 
   if (!isDaily && !challengeData) {
+    const irregularShapes = !!(state.settings && state.settings.irregularShapes);
     const saved = loadWithVault(LS.game, 'game', null);
     if (saved) {
-      if (saved.difficulty === difficulty && !saved.won && !saved.gameOver && saved.mistakes < 3 && !saved.isChallenge) {
+      if (saved.difficulty === difficulty && !saved.won && !saved.gameOver && saved.mistakes < 3 && !saved.isChallenge && !(irregularShapes && !saved.irregular)) {
         log('[game] restoring saved game', { difficulty, mistakes: saved.mistakes });
         loadGame();
         state.isDaily = false;
@@ -657,6 +661,8 @@ function initNewGame(difficulty, isDaily, startLevel, seedDate, challengeData, i
   if (state.difficulty === 'custom' && state._customOptions) Object.assign(genOptions, state._customOptions);
   const gridSize = (isDaily || challengeData) ? 9 : (parseInt(state.settings.gridSize, 10) || 9);
   genOptions.size = gridSize;
+  const irregularShapes = (isDaily || challengeData) ? false : !!(state.settings && state.settings.irregularShapes);
+  if (gridSize === 9 && irregularShapes) genOptions.irregular = true;
 
   const genPromise = isDaily
     ? generatePuzzleAsync('medium', seed, { size: 9 })
@@ -673,6 +679,8 @@ function initNewGame(difficulty, isDaily, startLevel, seedDate, challengeData, i
     log('[game] puzzle generated', { clues: puzzle.givens.flat().filter(Boolean).length, size: puzzle.size });
 
     state.size = puzzle.size || 9;
+    state.regions = puzzle.regions ? puzzle.regions.map(r => [...r]) : null;
+    state.irregular = !!puzzle.irregular;
     syncGridConfig();
     rebuildBoardForSize();
 

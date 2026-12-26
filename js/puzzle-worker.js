@@ -17,7 +17,9 @@ self.addEventListener('message', (e) => {
       givens: result.givens,
       board: result.board,
       tier: result.tier,
-      size: result.size || 9
+      size: result.size || 9,
+      regions: result.regions,
+      irregular: !!result.irregular
     });
   } catch (err) {
     self.postMessage({ type: 'error', id, error: err.message });

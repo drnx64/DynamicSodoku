@@ -189,7 +189,7 @@ function setupNavigation() {
   log('[nav] setupNavigation()');
   const playCard = document.getElementById('playCard');
   if (playCard) {
-    playCard.addEventListener('click', () => { log('[nav] click: playCard'); updateDiffBestTimes(); showPage('page-difficulty'); });
+    playCard.addEventListener('click', () => { log('[nav] click: playCard'); updateDiffBestTimes(); syncIrregularToggle(); syncBoardSizeOptions(); showPage('page-difficulty'); });
   } else { log('[nav] WARN: #playCard not found'); }
 
   const diffBack = document.getElementById('diffBack');
@@ -226,6 +226,7 @@ function setupNavigation() {
       log('[nav] click: gameAnalyzeBtn');
       if (!state.started || state.won || state.gameOver) { showToast('Start a game first!'); return; }
       if ((state.size || 9) !== 9) { showToast('Analyzer is for 9\u00d79 boards'); return; }
+      if (state.irregular) { showToast('Analyzer is not available in jigsaw mode'); return; }
       if (!state._analyzerUnlocked) {
         showAnalyzerUnlock();
       } else {
@@ -400,10 +401,12 @@ function setupNavigation() {
         const input = o.querySelector('input');
         if (input) input.checked = active;
       });
+      syncIrregularToggle();
     };
     bsOptions.forEach(opt => {
       opt.addEventListener('click', () => {
         state.settings.gridSize = parseInt(opt.dataset.size, 10) || 9;
+        if (state.settings.gridSize !== 9) state.settings.irregularShapes = false;
         saveSettings();
         sync();
         log('[nav] board size selected', { size: state.settings.gridSize });
@@ -412,10 +415,47 @@ function setupNavigation() {
     sync();
   }
 
+  const irregularInput = document.getElementById('irregularToggle');
+  if (irregularInput) {
+    irregularInput.addEventListener('change', () => {
+      state.settings.irregularShapes = irregularInput.checked;
+      if (state.settings.irregularShapes && (parseInt(state.settings.gridSize, 10) || 9) !== 9) {
+        state.settings.gridSize = 9;
+        syncBoardSizeOptions();
+      }
+      saveSettings();
+      syncIrregularToggle();
+      log('[nav] jigsaw toggle', { irregularShapes: state.settings.irregularShapes });
+    });
+    syncIrregularToggle();
+  }
+
   document.getElementById('countdownCustomInput')?.addEventListener('input', function () {
     const v = parseInt(this.value, 10);
     if (v < 1) this.value = 1;
     if (v > 180) this.value = 180;
+  });
+}
+
+function syncIrregularToggle() {
+  const input = document.getElementById('irregularToggle');
+  if (!input) return;
+  const size = parseInt(state.settings.gridSize, 10) || 9;
+  const enabled = size === 9;
+  input.checked = !!(state.settings.irregularShapes) && enabled;
+  input.disabled = !enabled;
+  const label = document.querySelector('.pregame-toggle');
+  if (label) label.classList.toggle('disabled', !enabled);
+}
+function syncBoardSizeOptions() {
+  const bsOptions = document.querySelectorAll('#boardSizeOptions .countdown-option');
+  if (!bsOptions.length) return;
+  const sel = parseInt(state.settings.gridSize, 10) || 9;
+  bsOptions.forEach(o => {
+    const active = parseInt(o.dataset.size, 10) === sel;
+    o.classList.toggle('active', active);
+    const input = o.querySelector('input');
+    if (input) input.checked = active;
   });
 }
 

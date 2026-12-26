@@ -48,6 +48,15 @@ button { font-family: inherit; }
   --mistake-color: #ef4444;
   --coord-col: #6d28d9;
   --coord-row: #c2410c;
+  --reg-0: rgba(245,158,11,0.26);
+  --reg-1: rgba(59,130,246,0.22);
+  --reg-2: rgba(34,197,94,0.22);
+  --reg-3: rgba(236,72,153,0.22);
+  --reg-4: rgba(139,92,246,0.22);
+  --reg-5: rgba(249,115,22,0.24);
+  --reg-6: rgba(34,211,238,0.22);
+  --reg-7: rgba(163,230,53,0.20);
+  --reg-8: rgba(239,68,68,0.22);
 }
 [data-theme="ocean"] {
   --bg: #e8f4f8;
@@ -202,6 +211,15 @@ button { font-family: inherit; }
   --toggle-active: #60a5fa;
   --accent: #60a5fa;
   --accent-glow: rgba(96,165,250,0.15);
+  --reg-0: rgba(245,158,11,0.22);
+  --reg-1: rgba(96,165,250,0.20);
+  --reg-2: rgba(52,211,153,0.20);
+  --reg-3: rgba(244,114,182,0.20);
+  --reg-4: rgba(167,139,250,0.20);
+  --reg-5: rgba(251,146,60,0.22);
+  --reg-6: rgba(103,232,249,0.20);
+  --reg-7: rgba(190,242,100,0.18);
+  --reg-8: rgba(248,113,113,0.20);
 }
 
 body[data-theme="ocean"] {

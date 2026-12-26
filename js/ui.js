@@ -3,6 +3,16 @@
 // ============================================================
 let _cellRefs = null;
 
+function _applyRegionBorderClasses(cell, r, c) {
+  const R = state.regions;
+  const n = state.size || 9;
+  const mine = R[r][c];
+  if (r === 0 || R[r - 1][c] !== mine) cell.classList.add('b-reg-top');
+  if (r === n - 1 || R[r + 1][c] !== mine) cell.classList.add('b-reg-bottom');
+  if (c === 0 || R[r][c - 1] !== mine) cell.classList.add('b-reg-left');
+  if (c === n - 1 || R[r][c + 1] !== mine) cell.classList.add('b-reg-right');
+}
+
 function _buildCells(boardEl) {
   const n = state.size || 9;
   _cellRefs = Array.from({ length: n }, () => Array(n));
@@ -65,6 +75,7 @@ function rebuildBoardForSize() {
     boardEl.setAttribute('aria-label', 'Sudoku board');
     boardEl.setAttribute('aria-rowcount', String(n));
     boardEl.setAttribute('aria-colcount', String(n));
+    boardEl.classList.toggle('board-irregular', !!(state.regions && state.irregular));
   }
   const rowArea = document.getElementById('coordsRowArea');
   const colArea = document.getElementById('coordsColArea');
@@ -128,6 +139,15 @@ function render(opts) {
       const isSelected = state.selectedCell && state.selectedCell[0] === r && state.selectedCell[1] === c;
 
       const cls = ['cell'];
+
+      if (state.irregular && state.regions) {
+        const mine = state.regions[r][c];
+        cls.push('reg-' + mine);
+        if (r === 0 || state.regions[r - 1][c] !== mine) cls.push('b-reg-top');
+        if (r === n - 1 || state.regions[r + 1][c] !== mine) cls.push('b-reg-bottom');
+        if (c === 0 || state.regions[r][c - 1] !== mine) cls.push('b-reg-left');
+        if (c === n - 1 || state.regions[r][c + 1] !== mine) cls.push('b-reg-right');
+      }
 
       if (opts.entering) {
         if (!state.settings.reducedAnimations && !document.documentElement.classList.contains('low-power')) {
