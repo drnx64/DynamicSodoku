@@ -93,6 +93,14 @@ function updateDiffBestTimes() {
 function startNewGame(diff) {
   log('[nav] startNewGame()', { diff });
   state.difficulty = diff;
+  const modeSel = document.querySelector('#gameModeOptions .countdown-option.active');
+  const mode = modeSel ? (modeSel.dataset.mode || 'classic') : 'classic';
+  state.playMode = mode;
+  state.zenMode = mode === 'zen';
+  state.hardcoreMode = mode === 'hardcore';
+  state.rushSolved = 0;
+  state._rushRemaining = 0;
+  if (typeof window !== 'undefined') { window._rushSolved = 0; window._rushRemaining = 0; }
   const sel = document.querySelector('#countdownOptions .countdown-option.active');
   let cdTime = 0;
   if (sel) {
@@ -102,6 +110,14 @@ function startNewGame(diff) {
     } else {
       cdTime = parseInt(sel.dataset.time, 10);
     }
+  }
+  if (mode === 'zen') {
+    cdTime = 0;
+  } else if (mode === 'blitz') {
+    cdTime = ({ easy: 180, medium: 300, hard: 420, impossible: 600, custom: 480 })[diff] || 300;
+  } else if (mode === 'rush') {
+    cdTime = 180;
+    if (typeof window !== 'undefined') { window._rushRemaining = 180; window._rushSolved = 0; }
   }
   state.countdownMode = cdTime > 0;
   state.countdownTime = cdTime;
@@ -370,7 +386,19 @@ function setupNavigation() {
     winNext.addEventListener('click', () => {
       log('[nav] click: winNext', { isDaily: state.isDaily, isChallenge: state.isChallenge, nextLevel: state.currentLevel });
       document.getElementById('winOverlay').classList.remove('open');
-      if (state.isDaily || state.isChallenge) {
+      if (state.playMode === 'rush') {
+        if ((state._rushRemaining || 0) > 0) {
+          if (typeof window !== 'undefined') window._rushRemaining = state._rushRemaining;
+          state.countdownMode = true;
+          state.countdownTime = state._rushRemaining;
+          saveLevelProgress(state.difficulty, state.currentLevel);
+          initNewGame(state.difficulty, false, state.currentLevel);
+        } else {
+          showToast('Rush over: ' + (state.rushSolved || 0) + ' puzzles solved!');
+          showPage('page-menu');
+          updateMenuUI();
+        }
+      } else if (state.isDaily || state.isChallenge) {
         showPage('page-menu');
         updateMenuUI();
       } else {
@@ -379,6 +407,20 @@ function setupNavigation() {
       }
     });
   }
+
+  const modeOptions = document.querySelectorAll('#gameModeOptions .countdown-option');
+  modeOptions.forEach(opt => {
+    opt.addEventListener('click', () => {
+      modeOptions.forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      const inp = opt.querySelector('input');
+      if (inp) inp.checked = true;
+      const m = opt.dataset.mode || 'classic';
+      const locked = m === 'zen' || m === 'blitz' || m === 'rush';
+      const timerSection = document.getElementById('timerModeSection');
+      if (timerSection) timerSection.classList.toggle('mode-locked', locked);
+    });
+  });
 
   const cdOptions = document.querySelectorAll('#countdownOptions .countdown-option');
   cdOptions.forEach(opt => {
@@ -435,6 +477,127 @@ function setupNavigation() {
     if (v < 1) this.value = 1;
     if (v > 180) this.value = 180;
   });
+
+  // Daily gift modal
+  const loginRewardBtn = document.getElementById('loginRewardBtn');
+  if (loginRewardBtn) loginRewardBtn.addEventListener('click', () => {
+    if (typeof showLoginRewardModal === 'function') {
+      if (typeof playSound === 'function') playSound('click');
+      showLoginRewardModal();
+    }
+  });
+  document.getElementById('loginRewardClose')?.addEventListener('click', () => {
+    document.getElementById('loginRewardOverlay')?.classList.remove('open');
+  });
+  document.getElementById('loginRewardOverlay')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+  });
+  const claimGiftBtn = document.getElementById('loginRewardClaim');
+  if (claimGiftBtn) claimGiftBtn.addEventListener('click', () => {
+    if (typeof claimLoginReward !== 'function') return;
+    const reward = claimLoginReward();
+    if (!reward) return;
+    try { if (typeof renderLoginRewardModal === 'function') renderLoginRewardModal(); } catch (e) {}
+    try { if (typeof updateMenuUI === 'function') updateMenuUI(); } catch (e) {}
+    showToast('Daily gift: ' + reward.label);
+    try { if (typeof fireConfetti === 'function') fireConfetti(); } catch (e) {}
+    if (typeof playSound === 'function') playSound('combo');
+  });
+
+  // Weekly league pill
+  const leaguePill = document.getElementById('leaguePill');
+  if (leaguePill) leaguePill.addEventListener('click', () => {
+    if (typeof getLeagueProgress !== 'function') return;
+    const lg = getLeagueProgress();
+    showToast(lg.tier.name + ' League \u00b7 ' + lg.xp + ' XP this week' + (lg.next ? ' \u2014 ' + Math.max(0, lg.next.min - lg.xp) + ' XP to ' + lg.next.name : ' \u2014 Top tier!'));
+  });
+
+  // Quick Play chips
+  document.querySelectorAll('#quickPlayRow [data-quick-diff]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = btn.dataset.quickDiff || 'easy';
+      state.playMode = 'classic';
+      state.zenMode = false;
+      state.hardcoreMode = false;
+      state.countdownMode = false;
+      state.countdownTime = 0;
+      state.rushSolved = 0;
+      state._rushRemaining = 0;
+      log('[nav] quick play', { difficulty: d });
+      if (typeof playSound === 'function') playSound('click');
+      initNewGame(d, false);
+    });
+  });
+
+  setupMenuInteractivity();
+}
+
+function setupMenuInteractivity() {
+  if (window.__menuFxReady) return;
+  window.__menuFxReady = true;
+  const isReduced = () => {
+    try {
+      if (state.settings && (state.settings.reducedAnimations || state.settings.lowPower)) return true;
+      if (document.documentElement.classList.contains('low-power')) return true;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (e) {}
+    return false;
+  };
+
+  document.addEventListener('pointerdown', (e) => {
+    const target = e.target && e.target.closest ? e.target.closest('.menu-card, .quick-chip, .live-pill, .diff-card, .game-settings-btn, .page-header-btn, .back-btn, .primary, .login-reward-claim, .login-reward-tile') : null;
+    if (!target || isReduced()) return;
+    const rect = target.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'ui-ripple';
+    const size = Math.max(rect.width, rect.height) * 1.5;
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
+    target.appendChild(ripple);
+    setTimeout(() => { if (ripple.parentNode) ripple.remove(); }, 620);
+  }, { passive: true });
+
+  const cards = document.querySelectorAll('#page-menu .menu-card, #quickPlayRow .quick-chip, .live-pill');
+  cards.forEach(card => {
+    if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+    if (!card.hasAttribute('role')) card.setAttribute('role', 'button');
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.click();
+      }
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (isReduced() || e.pointerType !== 'mouse') return;
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = 'perspective(700px) rotateX(' + (-py * 5).toFixed(2) + 'deg) rotateY(' + (px * 6).toFixed(2) + 'deg) translateY(-3px)';
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+
+  const menu = document.getElementById('page-menu');
+  if (menu) {
+    let raf = 0;
+    menu.addEventListener('pointermove', (e) => {
+      if (isReduced() || e.pointerType !== 'mouse') return;
+      const rx = e.clientX / window.innerWidth - 0.5;
+      const ry = e.clientY / window.innerHeight - 0.5;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        menu.style.setProperty('--par-x', (rx * 14).toFixed(1) + 'px');
+        menu.style.setProperty('--par-y', (ry * 14).toFixed(1) + 'px');
+      });
+    });
+    menu.addEventListener('pointerleave', () => {
+      menu.style.removeProperty('--par-x');
+      menu.style.removeProperty('--par-y');
+    });
+  }
 }
 
 function syncIrregularToggle() {

@@ -5,3 +5,7 @@ node_modules/
 Thumbs.db
 .env
 .opencode/
+
+# local-only test files (not uploaded)
+tests/
+coverage/

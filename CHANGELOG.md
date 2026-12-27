@@ -2,6 +2,26 @@
 
 ---
 
+## [ v0.7.11 ]
+
+**⬩ whats new**
+
+- add zen, hardcore, blitz, and rush modes with boss levels every 10 levels
+- upgrade stats page with activity heatmap, time-of-day, funnel, and records
+- add mobile drag-to-place, long-press notes, and swipe gestures
+- add funnel insights, level labels, and offline queue with retry
+- make main menu interactive with ripple, tilt, quick play, and live pills
+
+**⬩ bug fixes**
+
+- preserve player progress across releases with storage schema migration
+
+**⬩ why**
+
+- make progression more engaging and track player levels and funnel events
+
+---
+
 ## [ v0.7.10d ]
 
 **⬩ refactor**

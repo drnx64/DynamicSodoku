@@ -136,6 +136,7 @@ function saveGame() {
       _seed: state._seed || null,
       notesUsed: state.notesUsed, currentLevel: state.currentLevel,
       countdownMode: state.countdownMode, countdownTime: state.countdownTime,
+      playMode: state.playMode || 'classic',
       secondChanceUsed: state.secondChanceUsed,
       _freeUndos: state._freeUndos || 0,
       _freeAuto: state._freeAuto || 0,
@@ -184,6 +185,9 @@ function loadGame() {
     state._seed = data._seed || null;
     state.currentLevel = data.currentLevel || 1;
     state.countdownMode = data.countdownMode || false; state.countdownTime = data.countdownTime || 0;
+    state.playMode = data.playMode || 'classic';
+    state.zenMode = state.playMode === 'zen';
+    state.hardcoreMode = state.playMode === 'hardcore';
     state.secondChanceUsed = data.secondChanceUsed || false;
     state._freeUndos = data._freeUndos || 0;
     state._freeAuto = data._freeAuto || 0;
@@ -785,6 +789,13 @@ let stats = {
   dailyArchive: [],
   highestLevel: 1,
   highestLevelByDifficulty: { easy: 0, medium: 0, hard: 0, impossible: 0 },
+  startedByDifficulty: { easy: 0, medium: 0, hard: 0, impossible: 0, custom: 0 },
+  dailyActivity: {},
+  hourly: [],
+  flawlessByDifficulty: { easy: 0, medium: 0, hard: 0, impossible: 0 },
+  modeCounts: {},
+  maxCombo: 0,
+  bestDailyCount: 0,
   firstGameDate: null,
   _lastRankName: null,
   _vault: '',
@@ -821,6 +832,115 @@ function claimDailyReward() {
   saveStats();
   saveGame();
   return true;
+}
+
+const LOGIN_REWARD_KEY = 'sudoku_login_rewards';
+const LOGIN_REWARDS = [
+  { day: 1, xp: 10, label: '10 XP' },
+  { day: 2, xp: 15, label: '15 XP' },
+  { day: 3, xp: 10, hints: 1, label: '10 XP + 1 Hint' },
+  { day: 4, xp: 25, label: '25 XP' },
+  { day: 5, xp: 15, freeze: 1, label: '15 XP + Freeze' },
+  { day: 6, xp: 30, label: '30 XP' },
+  { day: 7, xp: 50, hints: 2, label: '50 XP + 2 Hints' },
+];
+let loginRewards = { streak: 0, lastClaimDate: null };
+
+function loadLoginRewards() {
+  loginRewards = loadWithVault(LOGIN_REWARD_KEY, 'loginRewards', { streak: 0, lastClaimDate: null });
+  if (!loginRewards || typeof loginRewards !== 'object') loginRewards = { streak: 0, lastClaimDate: null };
+}
+function saveLoginRewards() {
+  saveWithVault(LOGIN_REWARD_KEY, loginRewards, 'loginRewards');
+}
+function _yesterdayStr() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function getLoginRewardStatus() {
+  const today = todayStr();
+  const claimedToday = loginRewards.lastClaimDate === today;
+  let nextStreak;
+  if (claimedToday) nextStreak = loginRewards.streak || 1;
+  else if (loginRewards.lastClaimDate === _yesterdayStr()) nextStreak = Math.min(7, (loginRewards.streak || 0) + 1);
+  else nextStreak = 1;
+  return {
+    claimedToday,
+    streak: nextStreak,
+    cycleDay: ((nextStreak - 1) % 7) + 1,
+    rewards: LOGIN_REWARDS,
+  };
+}
+function claimLoginReward() {
+  const status = getLoginRewardStatus();
+  if (status.claimedToday) return null;
+  const reward = LOGIN_REWARDS[status.cycleDay - 1];
+  loginRewards.lastClaimDate = todayStr();
+  loginRewards.streak = status.streak;
+  saveLoginRewards();
+  if (reward.xp) stats.totalXp = (stats.totalXp || 0) + reward.xp;
+  if (reward.hints) stats._freeHints = (stats._freeHints || 0) + reward.hints;
+  if (reward.freeze) { try { grantStreakFreeze(reward.freeze); } catch (e) {} }
+  saveStats();
+  return reward;
+}
+
+// Weekly league (local progression, no backend)
+const WEEKLY_LEAGUE_KEY = 'sudoku_weekly_league';
+const LEAGUE_TIERS = [
+  { name: 'Bronze', min: 0, color: '#b45309' },
+  { name: 'Silver', min: 100, color: '#94a3b8' },
+  { name: 'Gold', min: 250, color: '#f59e0b' },
+  { name: 'Platinum', min: 500, color: '#38bdf8' },
+  { name: 'Diamond', min: 900, color: '#a855f7' },
+  { name: 'Master', min: 1500, color: '#ec4899' },
+];
+let weeklyLeague = { weekKey: '', xp: 0, bestTier: 'Bronze' };
+function _weekKey() {
+  const d = new Date();
+  const day = (d.getDay() + 6) % 7;
+  const monday = new Date(d);
+  monday.setDate(d.getDate() - day);
+  return monday.getFullYear() + '-' + String(monday.getMonth() + 1).padStart(2, '0') + '-' + String(monday.getDate()).padStart(2, '0');
+}
+function getLeagueTier(xp) {
+  let tier = LEAGUE_TIERS[0];
+  for (const t of LEAGUE_TIERS) if (xp >= t.min) tier = t;
+  return tier;
+}
+function saveWeeklyLeague() {
+  saveWithVault(WEEKLY_LEAGUE_KEY, weeklyLeague, 'weeklyLeague');
+}
+function loadWeeklyLeague() {
+  weeklyLeague = loadWithVault(WEEKLY_LEAGUE_KEY, 'weeklyLeague', { weekKey: '', xp: 0, bestTier: 'Bronze' });
+  if (!weeklyLeague || typeof weeklyLeague !== 'object') weeklyLeague = { weekKey: '', xp: 0, bestTier: 'Bronze' };
+  const wk = _weekKey();
+  if (weeklyLeague.weekKey !== wk) {
+    const prevTier = weeklyLeague.xp > 0 ? getLeagueTier(weeklyLeague.xp).name : 'Bronze';
+    const prevBest = weeklyLeague.bestTier || 'Bronze';
+    const best = LEAGUE_TIERS.findIndex(t => t.name === prevTier) > LEAGUE_TIERS.findIndex(t => t.name === prevBest) ? prevTier : prevBest;
+    weeklyLeague = { weekKey: wk, xp: 0, bestTier: best };
+    saveWeeklyLeague();
+  }
+}
+function getLeagueProgress() {
+  const xp = weeklyLeague.xp || 0;
+  const tier = getLeagueTier(xp);
+  const idx = LEAGUE_TIERS.indexOf(tier);
+  const next = LEAGUE_TIERS[idx + 1] || null;
+  const range = next ? next.min - tier.min : 1;
+  const pct = next ? Math.min(100, Math.round(((xp - tier.min) / range) * 100)) : 100;
+  return { tier, next, pct, xp, bestTier: weeklyLeague.bestTier || tier.name };
+}
+function addWeeklyXp(amount) {
+  if (!amount || amount <= 0) return;
+  if (!weeklyLeague.weekKey) loadWeeklyLeague();
+  weeklyLeague.xp = (weeklyLeague.xp || 0) + Math.round(amount);
+  const tier = getLeagueTier(weeklyLeague.xp).name;
+  const prevBest = weeklyLeague.bestTier || 'Bronze';
+  if (LEAGUE_TIERS.findIndex(t => t.name === tier) > LEAGUE_TIERS.findIndex(t => t.name === prevBest)) weeklyLeague.bestTier = tier;
+  saveWeeklyLeague();
 }
 
 const TASK_TYPES = [
@@ -979,6 +1099,11 @@ function loadStats() {
   log('[storage] loadStats()');
   stats = loadWithVault(LS.stats, 'stats', stats);
   if (!stats._lastRankName) stats._lastRankName = getRank(stats.totalXp || 0).name;
+  if (!stats.startedByDifficulty) stats.startedByDifficulty = { easy: 0, medium: 0, hard: 0, impossible: 0, custom: 0 };
+  if (!stats.dailyActivity || typeof stats.dailyActivity !== 'object') stats.dailyActivity = {};
+  if (!Array.isArray(stats.hourly) || stats.hourly.length !== 24) stats.hourly = new Array(24).fill(0);
+  if (!stats.flawlessByDifficulty) stats.flawlessByDifficulty = { easy: 0, medium: 0, hard: 0, impossible: 0 };
+  if (!stats.modeCounts || typeof stats.modeCounts !== 'object') stats.modeCounts = {};
   log('[storage] stats loaded', { totalGames: stats.totalGames, totalXp: stats.totalXp, _lastRankName: stats._lastRankName });
 }
 function saveStats() {

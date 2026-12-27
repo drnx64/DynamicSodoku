@@ -34,6 +34,7 @@ const state = {
   mistakes: 0, hintsUsed: 0, hintsRemaining: 3, started: false,
   difficulty: 'easy', gameOver: false, won: false,
   isDaily: false, gameMode: 'normal',
+  playMode: 'classic', zenMode: false, hardcoreMode: false, isBossLevel: false, rushSolved: 0,
   isArchive: false,
   isChallenge: false, challengeSeed: null, challengeTarget: null,
   currentLevel: 1,
@@ -144,8 +145,9 @@ function placeNumber(row, col, num) {
     }
     const mo = document.getElementById('mistakeOverlay');
     if (mo) { mo.classList.remove('open'); void mo.offsetWidth; mo.classList.add('open'); setTimeout(() => { mo.classList.remove('open'); document.body.classList.remove('body-shake'); }, 1100); }
-    if (state.mistakes >= 3) {
-      log('[game] placeNumber: 3 mistakes reached');
+    var _mistakeLimit = state.zenMode ? Infinity : (state.hardcoreMode ? 1 : 3);
+    if (state.mistakes >= _mistakeLimit) {
+      log('[game] placeNumber: mistake limit reached');
       gameOver();
       showRetryOverlay();
     }
@@ -157,6 +159,7 @@ function placeNumber(row, col, num) {
   state.combo++;
   if (state.combo > state.maxCombo) state.maxCombo = state.combo;
   if (state.combo >= 2) showCombo(state.combo);
+  if (typeof recordFunnelEvent === 'function') recordFunnelEvent('first_move', { difficulty: resolveCustomDifficulty(), level: state.currentLevel });
   pushHistory('place', row, col, prevVal, num, prevNotes, []);
   if (!state.started) { state.started = true; startTimer(); }
   requestRender({ popCell: [row, col] }); saveGame(); playSound('place');
@@ -598,6 +601,18 @@ function initNewGame(difficulty, isDaily, startLevel, seedDate, challengeData, i
   state.challengeTarget = challengeData ? { name: challengeData.name, time: challengeData.time, mistakes: challengeData.mistakes || 0, hints: challengeData.hints || 0, combo: challengeData.combo || 0 } : null;
   state.gameMode = isDaily ? 'daily' : (challengeData ? 'challenge' : 'normal');
   state.currentLevel = startLevel || loadLevelProgress(difficulty) || 1;
+  if (isDaily || challengeData) {
+    state.playMode = 'classic';
+  } else if (!state.playMode) {
+    state.playMode = 'classic';
+  }
+  state.zenMode = state.playMode === 'zen';
+  state.hardcoreMode = state.playMode === 'hardcore';
+  state.isBossLevel = !isDaily && !challengeData && state.playMode !== 'rush' && state.playMode !== 'blitz' && (state.currentLevel % 10 === 0);
+  if (typeof recordFunnelEvent === 'function') {
+    recordFunnelEvent('game_start', { difficulty: difficulty || 'medium', level: state.currentLevel });
+    if (isDaily) recordFunnelEvent('daily_start', { difficulty: difficulty || 'medium', level: state.currentLevel });
+  }
 
   const boardEl = document.getElementById('board');
   const levelOverlay = document.getElementById('levelOverlay');
@@ -691,9 +706,16 @@ function initNewGame(difficulty, isDaily, startLevel, seedDate, challengeData, i
       state._customTier = puzzle.tier || state._customOptions?.tier || null;
       log('[game] custom puzzle tier', { tier: state._customTier });
     }
+    if (!stats.startedByDifficulty) stats.startedByDifficulty = { easy: 0, medium: 0, hard: 0, impossible: 0, custom: 0 };
+    stats.startedByDifficulty[state.difficulty] = (stats.startedByDifficulty[state.difficulty] || 0) + 1;
+    saveStats();
     state.notes = emptyNotes(state.size);
     state.history = []; state.historyIdx = -1;
   state.selectedCell = null; state.notesMode = false;
+  if (state.playMode === 'rush') {
+    state.countdownMode = true;
+    state.countdownTime = Math.max(1, window._rushRemaining || 180);
+  }
   state.timer = state.countdownMode ? state.countdownTime : 0; state.timerRunning = false;
   state._timerAccum = 0; state._timerStartTs = 0;
   state.mistakes = 0; state.hintsUsed = 0; state.hintsRemaining = 3; state.started = false;
@@ -711,7 +733,23 @@ state.completed = { rows: new Set(), cols: new Set(), boxes: new Set() };
   state.completedAnimated = { rows: new Set(), cols: new Set(), boxes: new Set() };
     document.getElementById('timer').textContent = formatTime(state.countdownMode ? state.countdownTime : 0);
     document.getElementById('mistakes').textContent = '0';
-    document.getElementById('gameLabel').textContent = state.isDaily ? (state._archivedSeed ? 'Archive ' + state._archivedSeed : 'Daily Challenge') : (state.isChallenge ? 'Challenge' : (state.difficulty === 'custom' ? 'Custom' : capitalize(state.difficulty)));
+    const _modeLabel = state.isDaily ? (state._archivedSeed ? 'Archive ' + state._archivedSeed : 'Daily Challenge') : (state.isChallenge ? 'Challenge' : (state.difficulty === 'custom' ? 'Custom' : capitalize(state.difficulty)));
+    const _modeTag = state.playMode === 'zen' ? 'Zen' : (state.playMode === 'hardcore' ? 'Hardcore' : (state.playMode === 'blitz' ? 'Blitz' : (state.playMode === 'rush' ? 'Rush' : '')));
+    document.getElementById('gameLabel').textContent = (_modeTag ? _modeTag + ' \u00b7 ' : '') + (state.isBossLevel ? 'BOSS \u00b7 ' : '') + _modeLabel;
+    const _gh = document.getElementById('gameHeader');
+    if (_gh) {
+      _gh.classList.toggle('zen-mode', state.playMode === 'zen');
+      _gh.classList.toggle('hardcore-mode', state.playMode === 'hardcore');
+      _gh.classList.toggle('rush-mode', state.playMode === 'rush');
+      _gh.classList.toggle('blitz-mode', state.playMode === 'blitz');
+      _gh.classList.toggle('boss-mode', !!state.isBossLevel);
+    }
+    const _tw = document.getElementById('timerWrap');
+    if (_tw) _tw.style.display = state.playMode === 'zen' ? 'none' : '';
+    const _levelLabel = document.querySelector('#levelOverlay .level-label');
+    if (_levelLabel) _levelLabel.textContent = state.isBossLevel ? 'BOSS LEVEL' : 'LEVEL';
+    const _levelCard = document.getElementById('levelCard');
+    if (_levelCard) _levelCard.classList.toggle('boss-level', !!state.isBossLevel);
     document.getElementById('winOverlay').classList.remove('open');
     const gameBadge = document.getElementById('gameLevelBadge');
     if (gameBadge) gameBadge.style.display = state.isDaily || state.isChallenge ? 'none' : 'inline-flex';
@@ -751,6 +789,10 @@ state.completed = { rows: new Set(), cols: new Set(), boxes: new Set() };
   });
 
   if (levelNum) levelNum.textContent = state.currentLevel;
+  const _ovLabel = document.querySelector('#levelOverlay .level-label');
+  if (_ovLabel) _ovLabel.textContent = state.isBossLevel ? 'BOSS LEVEL' : 'LEVEL';
+  const _ovCard = document.getElementById('levelCard');
+  if (_ovCard) _ovCard.classList.toggle('boss-level', !!state.isBossLevel);
   if (!state.isDaily && !state.isChallenge && levelOverlay) levelOverlay.classList.add('open');
 }
 

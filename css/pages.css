@@ -962,3 +962,101 @@
   padding: 4px 10px; border-radius: 12px;
   letter-spacing: 0.3px;
 }
+
+/* ============ Upgraded stats page ============ */
+.stats-heatmap-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 4px;
+}
+.heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.heatmap-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--btn-bg);
+  transition: transform 0.15s ease;
+}
+.heatmap-cell:hover { transform: scale(1.25); }
+.heatmap-cell.empty { opacity: 0; pointer-events: none; }
+.heatmap-cell.lvl-0 { background: var(--btn-bg); }
+.heatmap-cell.lvl-1 { background: #bbf7d0; }
+.heatmap-cell.lvl-2 { background: #4ade80; }
+.heatmap-cell.lvl-3 { background: #16a34a; }
+.heatmap-cell.lvl-4 { background: #15803d; }
+.heatmap-cell.today { box-shadow: 0 0 0 2px var(--accent); }
+.heatmap-legend {
+  display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+  margin-top: 10px; font-size: 10px; color: var(--text-muted);
+}
+.heatmap-legend i {
+  width: 11px; height: 11px; border-radius: 3px; display: inline-block; background: var(--btn-bg);
+}
+.heatmap-legend i.lvl-1 { background: #bbf7d0; }
+.heatmap-legend i.lvl-2 { background: #4ade80; }
+.heatmap-legend i.lvl-3 { background: #16a34a; }
+.heatmap-legend i.lvl-4 { background: #15803d; }
+
+.stats-hourly, .stats-mastery, .stats-funnel {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--card-shadow);
+  display: flex; flex-direction: column; gap: 10px;
+  margin-bottom: 4px;
+}
+.stats-hour-row, .funnel-head {
+  display: flex; align-items: center; gap: 10px; font-size: 12px;
+}
+.hour-label { width: 78px; flex-shrink: 0; color: var(--text-muted); font-weight: 600; }
+.hour-track { flex: 1; height: 10px; border-radius: 6px; background: var(--btn-bg); overflow: hidden; }
+.hour-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent), #8b5cf6); transition: width 0.4s ease; }
+.hour-count { width: 28px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.mastery-row, .funnel-row { display: flex; flex-direction: column; gap: 5px; }
+.mastery-head, .funnel-head { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.mastery-head .dot, .funnel-head .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.mastery-stars { margin-left: auto; letter-spacing: 2px; color: #f59e0b; font-size: 14px; }
+.mastery-stars .star-empty { color: var(--btn-bg); }
+.mastery-progress { height: 8px; border-radius: 6px; background: var(--btn-bg); overflow: hidden; }
+.mastery-fill { height: 100%; border-radius: 6px; transition: width 0.4s ease; }
+.mastery-sub, .funnel-sub { font-size: 10px; color: var(--text-muted); }
+.funnel-conv { margin-left: auto; font-weight: 800; color: var(--text); }
+.funnel-bar { position: relative; height: 10px; border-radius: 6px; overflow: hidden; background: var(--btn-bg); }
+.funnel-bar .funnel-start, .funnel-bar .funnel-solved { position: absolute; inset: 0 auto 0 0; border-radius: 6px; }
+.funnel-bar .funnel-solved { transition: width 0.4s ease; }
+
+.stats-mode-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.stats-mode-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 999px;
+  background: var(--card-bg); border: 1px solid var(--border);
+  font-size: 12px;
+}
+.stats-mode-chip strong { font-weight: 700; }
+.stats-mode-chip span { color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ============ Game mode picker ============ */
+.mode-options { flex-wrap: wrap; }
+.mode-options .countdown-option span { white-space: nowrap; }
+.mode-hint {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  margin-top: 7px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--btn-bg);
+  border: 1px dashed var(--border);
+}
+.countdown-section.mode-locked { opacity: 0.4; pointer-events: none; filter: grayscale(0.4); }

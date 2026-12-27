@@ -75,9 +75,13 @@ function getBreadcrumbs() {
 }
 
 // ============================================================
-// Discord usage insights (daily activity + level progress)
+// Discord usage insights (daily activity, level progress, funnel)
 // ============================================================
 var DAILY_ACTIVITY_KEY = 'sudoku_dau_ping_date';
+var INSIGHT_QUEUE_KEY = 'sd_insight_queue';
+var FUNNEL_STAGES_KEY = 'sd_funnel_stages';
+var INSIGHT_QUEUE_MAX = 40;
+var FUNNEL_ORDER = ['visit', 'game_start', 'first_move', 'first_solve', 'daily_start', 'daily_solve', 'share'];
 
 function _isAutomatedClient() {
   try {
@@ -105,36 +109,121 @@ function _getClientIdentity() {
   };
 }
 
+function _levelSummary() {
+  var levels = { easy: 1, medium: 1, hard: 1, impossible: 1 };
+  try {
+    if (typeof loadLevelProgress === 'function') {
+      for (var d in levels) levels[d] = loadLevelProgress(d) || 1;
+    }
+  } catch (e) {}
+  return levels;
+}
+
+function _playerLevelLine(difficulty) {
+  var identity = _getClientIdentity();
+  var s = (typeof stats !== 'undefined' && stats) ? stats : {};
+  var diff = String(difficulty || s.lastDifficulty || 'easy');
+  var diffLabel = diff.charAt(0).toUpperCase() + diff.slice(1);
+  var levels = _levelSummary();
+  var level = levels[diff] || (s.highestLevel || 1);
+  return identity.name + ' / ' + diffLabel + ' LEVEL ' + level;
+}
+
 function _insightField(name, value, inline) {
   var v = (value === undefined || value === null || value === '') ? '-' : String(value);
   v = v.replace(/@(everyone|here)/gi, '@\u200b$1').slice(0, 1000);
   return { name: name, value: v, inline: !!inline };
 }
 
-function publishUsageInsight(title, fields, color) {
+function _loadInsightQueue() {
+  try {
+    var queue = JSON.parse(localStorage.getItem(INSIGHT_QUEUE_KEY) || '[]');
+    return Array.isArray(queue) ? queue : [];
+  } catch (e) { return []; }
+}
+
+function _saveInsightQueue(queue) {
+  try {
+    localStorage.setItem(INSIGHT_QUEUE_KEY, JSON.stringify(queue.slice(-INSIGHT_QUEUE_MAX)));
+  } catch (e) {}
+}
+
+var _insightFlushing = false;
+function flushInsightQueue() {
+  if (_insightFlushing) return Promise.resolve();
+  if (!WEBHOOK_URL || _isAutomatedClient()) return Promise.resolve();
+  try { if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(); } catch (e) {}
+  if (!_loadInsightQueue().length) return Promise.resolve();
+  _insightFlushing = true;
+  function sendNext() {
+    var queue = _loadInsightQueue();
+    if (!queue.length) return Promise.resolve();
+    var payload = queue[0];
+    return fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).then(function (res) {
+      if (!res || !res.ok) throw new Error('insight queue send failed: ' + (res && res.status));
+      var latest = _loadInsightQueue();
+      latest.shift();
+      _saveInsightQueue(latest);
+      return sendNext();
+    }).catch(function () {});
+  }
+  return sendNext().then(function () { _insightFlushing = false; }, function () { _insightFlushing = false; });
+}
+
+function enqueueUsageInsight(payload) {
+  try {
+    var queue = _loadInsightQueue();
+    queue.push(payload);
+    _saveInsightQueue(queue);
+    flushInsightQueue();
+  } catch (e) {}
+}
+
+function publishUsageInsight(title, fields, color, description) {
   if (!WEBHOOK_URL || _isAutomatedClient()) return;
   var identity = _getClientIdentity();
   var playerLabel = identity.name + (identity.id !== 'unknown' ? ' \u00b7 `' + identity.id.slice(0, 8) + '`' : '');
   var allFields = [_insightField('Player', playerLabel, true)].concat((fields || []).map(function (f) {
     return _insightField(f.name, f.value, f.inline);
   }));
-  var payload = {
-    allowed_mentions: { parse: [] },
-    embeds: [{
-      title: title || 'Ascendoku Usage Insight',
-      color: typeof color === 'number' ? color : 0x3b82f6,
-      fields: allFields,
-      footer: { text: 'Ascendoku v' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '?') },
-      timestamp: new Date().toISOString()
-    }]
+  var embed = {
+    title: title || 'Ascendoku Usage Insight',
+    color: typeof color === 'number' ? color : 0x3b82f6,
+    fields: allFields,
+    footer: { text: 'Ascendoku v' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '?') },
+    timestamp: new Date().toISOString()
   };
+  if (description) embed.description = String(description).replace(/@(everyone|here)/gi, '@\u200b$1').slice(0, 2000);
+  enqueueUsageInsight({ allowed_mentions: { parse: [] }, embeds: [embed] });
+}
+
+function recordFunnelEvent(stage, extra) {
   try {
-    fetch(WEBHOOK_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      keepalive: true
-    }).catch(function () {});
+    if (!stage || _isAutomatedClient()) return;
+    var stages = [];
+    try { stages = JSON.parse(localStorage.getItem(FUNNEL_STAGES_KEY) || '[]'); } catch (e) {}
+    if (!Array.isArray(stages)) stages = [];
+    if (stages.indexOf(stage) !== -1) return;
+    stages.push(stage);
+    try { localStorage.setItem(FUNNEL_STAGES_KEY, JSON.stringify(stages)); } catch (e) {}
+    var identity = _getClientIdentity();
+    var s = (typeof stats !== 'undefined' && stats) ? stats : {};
+    var levels = _levelSummary();
+    var diff = (extra && extra.difficulty) || (s.lastDifficulty || 'easy');
+    var diffLabel = String(diff).charAt(0).toUpperCase() + String(diff).slice(1);
+    var level = (extra && extra.level) || levels[diff] || 1;
+    var funnelPath = FUNNEL_ORDER.filter(function (x) { return stages.indexOf(x) !== -1; }).join(' \u2192 ');
+    publishUsageInsight('\ud83e\udded Funnel: ' + stage, [
+      { name: 'Stage', value: stage, inline: true },
+      { name: 'Current Level', value: diffLabel + ' LEVEL ' + level, inline: true },
+      { name: 'Total Games', value: String(s.totalGames || 0), inline: true },
+      { name: 'Funnel Progress', value: funnelPath || stage, inline: false }
+    ], 0x8b5cf6, identity.name + ' / ' + diffLabel + ' LEVEL ' + level);
   } catch (e) {}
 }
 
@@ -147,12 +236,8 @@ function recordDailyActivity() {
     var st = (typeof streak !== 'undefined' && streak) ? streak : {};
     var rankName = 'Unranked';
     try { if (typeof getRank === 'function') rankName = getRank(s.totalXp || 0).name; } catch (e) {}
-    var levels = { easy: 1, medium: 1, hard: 1, impossible: 1 };
-    try {
-      if (typeof loadLevelProgress === 'function') {
-        for (var d in levels) levels[d] = loadLevelProgress(d);
-      }
-    } catch (e) {}
+    var levels = _levelSummary();
+    var identity = _getClientIdentity();
     var client = 'Browser';
     try {
       if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) client = 'PWA';
@@ -164,8 +249,9 @@ function recordDailyActivity() {
       { name: 'Total Games', value: String(s.totalGames || 0), inline: true },
       { name: 'Streak', value: String(st.count || 0) + ' days', inline: true },
       { name: 'Client', value: client, inline: true }
-    ], 0x22c55e);
+    ], 0x22c55e, identity.name + ' / Easy LEVEL ' + levels.easy + ' \u00b7 Medium LEVEL ' + levels.medium + ' \u00b7 Hard LEVEL ' + levels.hard + ' \u00b7 Impossible LEVEL ' + levels.impossible);
     localStorage.setItem(DAILY_ACTIVITY_KEY, today);
+    recordFunnelEvent('visit');
   } catch (e) {}
 }
 
@@ -185,7 +271,18 @@ function recordLevelProgress(info) {
   fields.push({ name: 'Total Games', value: String(info.totalGames || 0), inline: true });
   if (info.xpEarned !== undefined) fields.push({ name: 'XP Earned', value: '+' + info.xpEarned, inline: true });
   if (info.time !== undefined) fields.push({ name: 'Time', value: String(info.time) + 's', inline: true });
-  publishUsageInsight(title, fields, 0xf59e0b);
+  var levelLine = _playerLevelLine(info.difficulty);
+  if (info.mode === 'normal' && info.levelCompleted) {
+    var identity = _getClientIdentity();
+    var diffLabel = String(info.difficulty || 'easy');
+    diffLabel = diffLabel.charAt(0).toUpperCase() + diffLabel.slice(1);
+    levelLine = identity.name + ' / ' + diffLabel + ' LEVEL ' + info.levelCompleted;
+  }
+  publishUsageInsight(title, fields, 0xf59e0b, levelLine);
+  if (typeof recordFunnelEvent === 'function') {
+    recordFunnelEvent('first_solve', { difficulty: info.difficulty, level: info.levelCompleted || info.highestLevel || 1 });
+    if (info.mode === 'daily') recordFunnelEvent('daily_solve', { difficulty: info.difficulty, level: info.highestLevel || 1 });
+  }
 }
 
 function setupErrorReporting() {
@@ -199,3 +296,7 @@ function setupErrorReporting() {
 }
 
 setupErrorReporting();
+
+try {
+  window.addEventListener('online', function () { flushInsightQueue(); });
+} catch (e) {}

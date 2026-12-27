@@ -402,7 +402,62 @@ function buildNumPad() {
     const rem = document.createElement('span');
     rem.className = 'remaining';
     btn.appendChild(rem);
-    btn.addEventListener('click', () => {
+    // Touch-friendly gestures: drag a number onto a cell, or long-press to add a note
+    let pressTimer = null, longFired = false, dragging = false, startX = 0, startY = 0, moved = false;
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      startX = e.clientX; startY = e.clientY;
+      longFired = false; dragging = false; moved = false;
+      if (pressTimer) clearTimeout(pressTimer);
+      pressTimer = setTimeout(() => {
+        pressTimer = null;
+        longFired = true;
+        if (state.selectedCell) {
+          toggleNote(state.selectedCell[0], state.selectedCell[1], d);
+          if (typeof showToast === 'function') showToast('Note ' + d + ' toggled');
+          try { if (typeof haptic === 'function') haptic(14); } catch (err) {}
+        }
+      }, 420);
+      const onMove = (ev) => {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 8) {
+          moved = true;
+          if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+          dragging = true;
+          btn.classList.add('dragging');
+        }
+      };
+      const onUp = (ev) => {
+        if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        if (dragging) {
+          btn.classList.remove('dragging');
+          const el = document.elementFromPoint(ev.clientX, ev.clientY);
+          const cellEl = el && el.closest ? el.closest('.cell') : null;
+          if (cellEl && cellEl.dataset.row !== undefined) {
+            const r = parseInt(cellEl.dataset.row, 10);
+            const c = parseInt(cellEl.dataset.col, 10);
+            if (!Number.isNaN(r) && !Number.isNaN(c)) {
+              selectCell(r, c);
+              placeNumber(r, c, d);
+              try { if (typeof haptic === 'function') haptic(8); } catch (err) {}
+            }
+          }
+          btn.dataset.suppressClick = '1';
+          setTimeout(() => { delete btn.dataset.suppressClick; }, 60);
+        }
+        if (longFired) {
+          btn.dataset.suppressClick = '1';
+          setTimeout(() => { delete btn.dataset.suppressClick; }, 350);
+        }
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
+    btn.addEventListener('click', (e) => {
+      if (btn.dataset.suppressClick) { e.preventDefault(); e.stopPropagation(); return; }
       log('[ui] numPad click', { d, selectedCell: state.selectedCell });
       if (state.selectedCell) placeNumber(state.selectedCell[0], state.selectedCell[1], d);
       else log('[ui] numPad: no cell selected, ignoring');
@@ -414,6 +469,44 @@ function buildNumPad() {
 function setupInput() {
   log('[ui] setupInput()');
   buildNumPad();
+
+  // Swipe gestures on the board (touch): swipe left to undo, swipe right to toggle notes
+  const boardEl = document.getElementById('board');
+  if (boardEl) {
+    let swX = 0, swY = 0, swT = 0, tracking = false;
+    boardEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      tracking = true; swX = e.clientX; swY = e.clientY; swT = Date.now();
+    }, { passive: true });
+    boardEl.addEventListener('pointerup', (e) => {
+      if (!tracking || e.pointerType === 'mouse') { tracking = false; return; }
+      tracking = false;
+      const dx = e.clientX - swX;
+      const dy = e.clientY - swY;
+      if (Math.abs(dx) >= 64 && Math.abs(dy) <= 48 && Date.now() - swT < 800) {
+        boardEl.dataset.swipedAt = String(Date.now());
+        if (dx < 0) {
+          showToast('Undo');
+          undo();
+        } else {
+          state.notesMode = !state.notesMode;
+          if (state.penMode) state.penMode = false;
+          updateNotesBtn();
+          showToast(state.notesMode ? 'Notes mode ON' : 'Notes mode OFF');
+        }
+        try { if (typeof haptic === 'function') haptic(10); } catch (err) {}
+      }
+    }, { passive: true });
+    boardEl.addEventListener('pointercancel', () => { tracking = false; }, { passive: true });
+    boardEl.addEventListener('click', (e) => {
+      const t = Number(boardEl.dataset.swipedAt || 0);
+      if (t && Date.now() - t < 400) {
+        e.stopPropagation();
+        e.preventDefault();
+        boardEl.dataset.swipedAt = '0';
+      }
+    }, true);
+  }
 
   document.addEventListener('keydown', (e) => {
     if (!state.settings.keyboardShortcuts) return;

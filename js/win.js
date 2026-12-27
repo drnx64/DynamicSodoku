@@ -28,7 +28,11 @@ function showWinDialog() {
   const score = calcScore(baseDiff, state.timer, state.mistakes, state.hintsUsed);
   const comboMult = Math.min(state.maxCombo || 0, 9) / 10;
   const comboBonus = Math.round(score * comboMult);
-  let totalEarned = score + comboBonus;
+  let modeMult = 1;
+  if (state.playMode === 'hardcore') modeMult *= 1.5;
+  if (state.isBossLevel) modeMult *= 1.5;
+  const modeBonus = Math.round((score + comboBonus) * (modeMult - 1));
+  let totalEarned = score + comboBonus + modeBonus;
   const prevXp = stats.totalXp;
   const prevRank = getRank(prevXp);
 
@@ -66,6 +70,15 @@ function showWinDialog() {
   } else {
     document.getElementById('winSubtitle').textContent = (customLabel || diffNames[baseDiff]) + ' puzzle solved!';
   }
+  if (state.playMode === 'rush') {
+    state.rushSolved = (state.rushSolved || 0) + 1;
+    stats.rushBest = Math.max(stats.rushBest || 0, state.rushSolved);
+    document.getElementById('winSubtitle').textContent = 'Rush: ' + state.rushSolved + ' solved! ' + formatTime(state.timer) + ' left';
+  } else if (state.playMode === 'hardcore') {
+    document.getElementById('winSubtitle').textContent = 'Hardcore ' + (customLabel || diffNames[baseDiff]) + ' solved! x1.5 XP';
+  } else if (state.isBossLevel) {
+    document.getElementById('winSubtitle').textContent = 'Boss level ' + state.currentLevel + ' defeated! x1.5 XP';
+  }
 
   const levelInfo = document.getElementById('winLevelInfo');
   const levelNum = document.getElementById('winLevelNum');
@@ -87,6 +100,7 @@ function showWinDialog() {
   trackBonusGame();
   stats._lastRankName = prevRank.name;
   stats.totalXp += totalEarned;
+  if (typeof addWeeklyXp === 'function') addWeeklyXp(totalEarned);
   stats.totalTime += state.timer;
   stats.gamesByDifficulty[baseDiff] = (stats.gamesByDifficulty[baseDiff] || 0) + 1;
   stats.lastDifficulty = baseDiff;
@@ -98,6 +112,22 @@ function showWinDialog() {
   if (state.isDaily) earnSecondChance();
   if (state.currentLevel % 5 === 0 && !state.isDaily) earnSecondChance();
   if (state.hintsUsed === 0) stats.puzzlesNoHints = (stats.puzzlesNoHints || 0) + 1;
+
+  // Activity + performance analytics for the stats page
+  if (!stats.dailyActivity || typeof stats.dailyActivity !== 'object') stats.dailyActivity = {};
+  var todayKey = todayStr();
+  stats.dailyActivity[todayKey] = (stats.dailyActivity[todayKey] || 0) + 1;
+  stats.bestDailyCount = Math.max(stats.bestDailyCount || 0, stats.dailyActivity[todayKey]);
+  if (!Array.isArray(stats.hourly) || stats.hourly.length !== 24) stats.hourly = new Array(24).fill(0);
+  stats.hourly[new Date().getHours()] = (stats.hourly[new Date().getHours()] || 0) + 1;
+  stats.maxCombo = Math.max(stats.maxCombo || 0, state.maxCombo || 0);
+  if (state.mistakes === 0) {
+    if (!stats.flawlessByDifficulty) stats.flawlessByDifficulty = { easy: 0, medium: 0, hard: 0, impossible: 0 };
+    stats.flawlessByDifficulty[baseDiff] = (stats.flawlessByDifficulty[baseDiff] || 0) + 1;
+  }
+  if (!stats.modeCounts) stats.modeCounts = {};
+  var modeKey = state.playMode || 'classic';
+  stats.modeCounts[modeKey] = (stats.modeCounts[modeKey] || 0) + 1;
   saveStats();
 
   const newRank = getRank(stats.totalXp);
@@ -158,6 +188,7 @@ function showWinDialog() {
     const cappedCombo = state.maxCombo > 9 ? 9 : state.maxCombo;
     const parts = ['<b>' + score + '</b> base'];
     if (comboBonus > 0) parts.push('+ <b>' + comboBonus + '</b> combo x' + cappedCombo);
+    if (modeBonus > 0) parts.push('+ <b>' + modeBonus + '</b> ' + (state.playMode === 'hardcore' ? 'hardcore' : 'boss') + ' bonus');
     if (state.isDaily && !state.isArchive && dailyBonus > 0) parts.push('+ <b>' + dailyBonus + '</b> daily bonus');
     parts.push('= <b>' + totalEarned + '</b> XP');
     bdEl.innerHTML = parts.join(' ');
@@ -172,7 +203,9 @@ function showWinDialog() {
   }
 
   const nextBtn = document.getElementById('winNext');
-  if (!state.isDaily && !state.isChallenge) {
+  if (state.playMode === 'rush') {
+    nextBtn.textContent = 'Next Puzzle';
+  } else if (!state.isDaily && !state.isChallenge) {
     nextBtn.textContent = 'Next Level';
   } else {
     nextBtn.textContent = 'Back to Menu';
@@ -184,6 +217,7 @@ function showWinDialog() {
   }
 
   checkAchievements(baseDiff, state.mistakes, state.hintsUsed, state.notesUsed, totalEarned, state.settings.autoCandidates);
+  if (state.playMode === 'rush') state._rushRemaining = state.timer;
   clearGame();
   addScoreToLeaderboard(state.settings.playerName || 'Player', Math.round(totalEarned), baseDiff);
   fireConfetti();

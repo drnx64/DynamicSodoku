@@ -182,6 +182,33 @@
       </div>
     </div>
 
+    <div class="menu-live-row">
+      <button class="live-pill live-gift" id="loginRewardBtn" type="button">
+        <span class="live-pill-icon"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#ico-gift"/></svg></span>
+        <span class="live-pill-text">
+          <strong id="loginRewardLabel">Daily Gift</strong>
+          <small id="loginRewardSub">Tap to claim</small>
+        </span>
+        <span class="live-dot" id="loginRewardDot"></span>
+      </button>
+      <button class="live-pill live-league" id="leaguePill" type="button">
+        <span class="live-pill-icon"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#ico-trophy"/></svg></span>
+        <span class="live-pill-text">
+          <strong id="leagueTierName">Bronze</strong>
+          <small id="leagueXp">0 XP this week</small>
+        </span>
+        <span class="league-mini-bar"><i id="leagueMiniFill" style="width:0%"></i></span>
+      </button>
+    </div>
+
+    <div class="menu-quick-row" id="quickPlayRow">
+      <span class="quick-row-label">Quick Play</span>
+      <button class="quick-chip" data-quick-diff="easy" type="button"><span class="quick-dot" style="background:#16a34a"></span>Easy</button>
+      <button class="quick-chip" data-quick-diff="medium" type="button"><span class="quick-dot" style="background:#f59e0b"></span>Medium</button>
+      <button class="quick-chip" data-quick-diff="hard" type="button"><span class="quick-dot" style="background:#dc2626"></span>Hard</button>
+      <button class="quick-chip" data-quick-diff="impossible" type="button"><span class="quick-dot" style="background:#8b5cf6"></span>Impossible</button>
+    </div>
+
     <div class="menu-cards">
       <div class="menu-card menu-card-hero" id="continueCard" style="display:none">
         <div class="icon continue"><svg width="28" height="28" viewBox="0 0 24 24"><use href="#ico-refresh"/></svg></div>
@@ -347,6 +374,17 @@
           <span class="pregame-toggle-switch"></span>
         </label>
         <div class="countdown-section">
+          <div class="countdown-label">Game Mode</div>
+          <div class="countdown-options mode-options" id="gameModeOptions">
+            <label class="countdown-option active" data-mode="classic"><input type="radio" name="gamemode" value="classic" checked> <span>Classic</span></label>
+            <label class="countdown-option" data-mode="zen"><input type="radio" name="gamemode" value="zen"> <span>Zen</span></label>
+            <label class="countdown-option" data-mode="hardcore"><input type="radio" name="gamemode" value="hardcore"> <span>Hardcore</span></label>
+            <label class="countdown-option" data-mode="blitz"><input type="radio" name="gamemode" value="blitz"> <span>Blitz</span></label>
+            <label class="countdown-option" data-mode="rush"><input type="radio" name="gamemode" value="rush"> <span>Rush</span></label>
+          </div>
+          <div class="mode-hint" id="gameModeHint">Classic: standard play. Zen: no mistake limit. Hardcore: one mistake ends the run, x1.5 XP. Blitz: beat the clock. Rush: solve as many as you can in 3 minutes.</div>
+        </div>
+        <div class="countdown-section" id="timerModeSection">
           <div class="countdown-label">Timer Mode</div>
           <div class="countdown-options" id="countdownOptions">
             <label class="countdown-option active" data-time="0"><input type="radio" name="countdown" value="0" checked> <span>Off</span></label>
@@ -460,6 +498,7 @@
         <button id="hintBtn" class="primary" title="Hint"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#ico-lightbulb"/></svg> Hint</button>
       </div>
       <div id="numPad"></div>
+      <div class="mobile-gesture-hint">Drag a number onto a cell &middot; Hold a number for notes &middot; Swipe the board left to undo</div>
     </div>
   </div>
 
@@ -736,6 +775,21 @@
   <div class="daily-entry-card" id="dailyEntryCard">
     <div class="daily-entry-label">DAILY CHALLENGE</div>
     <div class="daily-entry-day" id="dailyEntryDay">DAY 1</div>
+  </div>
+</div>
+
+<!-- ============ DAILY GIFT MODAL ============ -->
+<div class="login-reward-overlay" id="loginRewardOverlay">
+  <div class="login-reward-card">
+    <div class="login-reward-header">
+      <div>
+        <h2>Daily Gift</h2>
+        <p id="loginRewardStreak">Day 1 of 7</p>
+      </div>
+      <button class="daily-tasks-close" id="loginRewardClose" type="button"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#ico-x"/></svg></button>
+    </div>
+    <div class="login-reward-grid" id="loginRewardGrid"></div>
+    <button class="login-reward-claim" id="loginRewardClaim" type="button">Claim Today's Reward</button>
   </div>
 </div>
 

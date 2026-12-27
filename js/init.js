@@ -25,6 +25,8 @@ function init() {
   loadStats();
   loadStreak();
   loadBonus();
+  loadLoginRewards();
+  loadWeeklyLeague();
   checkStreak();
 
   if (window.AscendokuReferral && window.AscendokuReferral.claimReferralReward) {
@@ -39,6 +41,8 @@ function init() {
   }
 
   if (typeof recordDailyActivity === 'function') recordDailyActivity();
+  if (typeof recordFunnelEvent === 'function') recordFunnelEvent('visit');
+  if (typeof flushInsightQueue === 'function') flushInsightQueue();
 
   setupSettings();
   setupInput();

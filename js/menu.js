@@ -113,8 +113,69 @@ function updateMenuUI() {
       continueCard.style.display = 'none';
     }
   }
+  // Login rewards + weekly league pills
+  try {
+    if (typeof getLoginRewardStatus === 'function') {
+      const lr = getLoginRewardStatus();
+      const giftBtn = document.getElementById('loginRewardBtn');
+      const giftSub = document.getElementById('loginRewardSub');
+      const giftDot = document.getElementById('loginRewardDot');
+      if (giftBtn) giftBtn.classList.toggle('claimable', !lr.claimedToday);
+      if (giftSub) giftSub.textContent = lr.claimedToday ? 'Claimed today \u2713' : 'Day ' + lr.cycleDay + ' \u00b7 ' + lr.rewards[lr.cycleDay - 1].label;
+      if (giftDot) giftDot.style.display = lr.claimedToday ? 'none' : '';
+    }
+    if (typeof getLeagueProgress === 'function') {
+      const lg = getLeagueProgress();
+      const leaguePill = document.getElementById('leaguePill');
+      const tierEl = document.getElementById('leagueTierName');
+      const xpEl = document.getElementById('leagueXp');
+      const fillEl = document.getElementById('leagueMiniFill');
+      if (tierEl) tierEl.textContent = lg.tier.name + ' League';
+      if (xpEl) xpEl.textContent = lg.xp + ' XP' + (lg.next ? ' \u00b7 ' + Math.max(0, lg.next.min - lg.xp) + ' to ' + lg.next.name : ' \u00b7 Top tier!');
+      if (fillEl) {
+        fillEl.style.width = lg.pct + '%';
+        fillEl.style.background = lg.tier.color;
+      }
+      if (leaguePill) leaguePill.style.setProperty('--league-color', lg.tier.color);
+    }
+  } catch (e) { log('[menu] rewards UI error', e); }
+
   log('[menu] updateMenuUI complete', { rank: rank.name, xp: totalXp, streak: s });
   showPendingTaskNotifications();
+}
+
+function renderLoginRewardModal() {
+  if (typeof getLoginRewardStatus !== 'function') return;
+  const status = getLoginRewardStatus();
+  const grid = document.getElementById('loginRewardGrid');
+  const streakEl = document.getElementById('loginRewardStreak');
+  const claimBtn = document.getElementById('loginRewardClaim');
+  if (streakEl) streakEl.textContent = 'Day ' + status.cycleDay + ' of 7 \u00b7 ' + status.streak + '-day claim streak';
+  if (grid) {
+    grid.innerHTML = '';
+    status.rewards.forEach(r => {
+      const claimed = status.claimedToday ? r.day <= status.cycleDay : r.day < status.cycleDay;
+      const current = r.day === status.cycleDay;
+      const tile = document.createElement('div');
+      tile.className = 'login-reward-tile' + (claimed ? ' claimed' : '') + (current ? ' current' : '');
+      tile.style.animationDelay = ((r.day - 1) * 45) + 'ms';
+      tile.innerHTML = '<div class="login-day">Day ' + r.day + '</div>'
+        + '<div class="login-reward-gift"><svg width="20" height="20" viewBox="0 0 24 24"><use href="#ico-gift"/></svg></div>'
+        + '<div class="login-reward-label">' + r.label + '</div>'
+        + (claimed ? '<div class="login-check">\u2713</div>' : '');
+      grid.appendChild(tile);
+    });
+  }
+  if (claimBtn) {
+    claimBtn.disabled = status.claimedToday;
+    const reward = status.rewards[status.cycleDay - 1];
+    claimBtn.textContent = status.claimedToday ? 'Come back tomorrow!' : 'Claim ' + reward.label;
+  }
+}
+
+function showLoginRewardModal() {
+  renderLoginRewardModal();
+  document.getElementById('loginRewardOverlay')?.classList.add('open');
 }
 
 function showDailyTasks() {
@@ -212,6 +273,20 @@ function showDailyToast() {
   setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
+function getMasteryStars(count) {
+  if (count >= 100) return 3;
+  if (count >= 50) return 2;
+  if (count >= 10) return 1;
+  return 0;
+}
+
+function getMasteryNext(count) {
+  if (count >= 100) return null;
+  if (count >= 50) return 100;
+  if (count >= 10) return 50;
+  return 10;
+}
+
 function showStats() {
   log('[menu] showStats()');
   const content = document.getElementById('statsContent');
@@ -228,6 +303,8 @@ function showStats() {
   const rank = getRank(totalXp);
   const joined = stats.firstGameDate || '--';
   const bestTime = getBestTime();
+  const activity = stats.dailyActivity || {};
+  const todayCount = activity[todayStr()] || 0;
 
   const hero = document.createElement('div');
   hero.className = 'stats-hero';
@@ -236,7 +313,7 @@ function showStats() {
     + '<div class="stats-hero-info">'
     +   '<div class="stats-hero-rank-name">' + rank.name + '</div>'
     +   '<div class="stats-hero-xp">' + totalXp.toLocaleString() + ' XP</div>'
-    +   '<div class="stats-hero-joined">Joined ' + joined + '</div>'
+    +   '<div class="stats-hero-joined">Joined ' + joined + ' \u00b7 ' + todayCount + ' solved today</div>'
     + '</div>'
     + '<div class="stats-hero-meta">'
     +   '<div class="stats-hero-meta-item"><strong>' + total + '</strong><span>Solved</span></div>'
@@ -244,56 +321,153 @@ function showStats() {
     + '</div>';
   content.appendChild(hero);
 
-  const grid = document.createElement('div');
-  grid.className = 'stats-grid';
-  const cards = [
+  function addSectionTitle(text, icon) {
+    const t = document.createElement('div');
+    t.className = 'stats-section-title';
+    t.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24"><use href="#' + icon + '"/></svg> ' + text;
+    content.appendChild(t);
+  }
+
+  function addCardGrid(cards) {
+    const grid = document.createElement('div');
+    grid.className = 'stats-grid';
+    cards.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'stat-card';
+      card.innerHTML = '<div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#' + c.icon + '"/></svg></div>'
+        + '<div class="stat-value">' + c.value + '</div>'
+        + '<div class="stat-label">' + c.label + '</div>';
+      grid.appendChild(card);
+    });
+    content.appendChild(grid);
+  }
+
+  addCardGrid([
     { icon: 'ico-trophy', label: 'Puzzles Solved', value: String(total) },
     { icon: 'ico-clock', label: 'Avg Time', value: formatTime(avgTime) },
     { icon: 'ico-bolt', label: 'Best Time', value: bestTime > 0 ? formatTime(bestTime) : '--' },
     { icon: 'ico-fire', label: 'Best Streak', value: String(bestStreak) },
     { icon: 'ico-warning', label: 'Mistakes', value: String(totalMistakes) },
     { icon: 'ico-target', label: 'Highest Level', value: String(highestLevel) },
-  ];
-  cards.forEach(c => {
-    const card = document.createElement('div');
-    card.className = 'stat-card';
-    card.innerHTML = '<div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#' + c.icon + '"/></svg></div>'
-      + '<div class="stat-value">' + c.value + '</div>'
-      + '<div class="stat-label">' + c.label + '</div>';
-    grid.appendChild(card);
+  ]);
+
+  // ---- Activity heatmap (last 12 weeks) ----
+  addSectionTitle('Activity', 'ico-bar-chart');
+  const heatWrap = document.createElement('div');
+  heatWrap.className = 'stats-heatmap-card';
+  const end = new Date();
+  end.setHours(0, 0, 0, 0);
+  const start = new Date(end);
+  start.setDate(start.getDate() - 83);
+  start.setDate(start.getDate() - start.getDay());
+  const maxAct = Math.max(1, ...Object.values(activity));
+  let heatHtml = '<div class="heatmap-grid" role="img" aria-label="Puzzle activity over the last 12 weeks">';
+  for (let d = 0; d < 84; d++) {
+    const day = new Date(start);
+    day.setDate(start.getDate() + d);
+    if (day > end) { heatHtml += '<div class="heatmap-cell empty"></div>'; continue; }
+    const key = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
+    const count = activity[key] || 0;
+    let lvl = 0;
+    if (count >= Math.ceil(maxAct * 0.75)) lvl = 4;
+    else if (count >= Math.ceil(maxAct * 0.5)) lvl = 3;
+    else if (count >= Math.max(2, Math.ceil(maxAct * 0.25))) lvl = 2;
+    else if (count > 0) lvl = 1;
+    const isToday = key === todayStr();
+    heatHtml += '<div class="heatmap-cell lvl-' + lvl + (isToday ? ' today' : '') + '" title="' + key + ': ' + count + ' solved"></div>';
+  }
+  heatHtml += '</div><div class="heatmap-legend"><span>Less</span><i class="lvl-0"></i><i class="lvl-1"></i><i class="lvl-2"></i><i class="lvl-3"></i><i class="lvl-4"></i><span>More</span></div>';
+  heatWrap.innerHTML = heatHtml;
+  content.appendChild(heatWrap);
+
+  // ---- Time of day ----
+  addSectionTitle('Time of Day', 'ico-clock');
+  const hourly = Array.isArray(stats.hourly) && stats.hourly.length === 24 ? stats.hourly : new Array(24).fill(0);
+  const buckets = [
+    { label: '12\u20134 AM', from: 0, to: 4 },
+    { label: '4\u20138 AM', from: 4, to: 8 },
+    { label: '8 AM\u201312 PM', from: 8, to: 12 },
+    { label: '12\u20134 PM', from: 12, to: 16 },
+    { label: '4\u20138 PM', from: 16, to: 20 },
+    { label: '8 PM\u201312 AM', from: 20, to: 24 },
+  ].map(b => {
+    let sum = 0;
+    for (let h = b.from; h < b.to; h++) sum += hourly[h] || 0;
+    return Object.assign({}, b, { sum });
   });
-  content.appendChild(grid);
+  const maxBucket = Math.max(1, ...buckets.map(b => b.sum));
+  const hourWrap = document.createElement('div');
+  hourWrap.className = 'stats-hourly';
+  buckets.forEach(b => {
+    const row = document.createElement('div');
+    row.className = 'stats-hour-row';
+    const pct = Math.round((b.sum / maxBucket) * 100);
+    row.innerHTML = '<span class="hour-label">' + b.label + '</span>'
+      + '<div class="hour-track"><div class="hour-fill" style="width:' + Math.max(b.sum > 0 ? 4 : 0, pct) + '%"></div></div>'
+      + '<span class="hour-count">' + b.sum + '</span>';
+    hourWrap.appendChild(row);
+  });
+  content.appendChild(hourWrap);
 
-  const diffTitle = document.createElement('div');
-  diffTitle.className = 'stats-section-title';
-  diffTitle.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24"><use href="#ico-bar-chart"/></svg> By Difficulty';
-  content.appendChild(diffTitle);
-
-  const barChart = document.createElement('div');
-  barChart.className = 'stats-bar-chart';
+  // ---- Difficulty mastery ----
+  addSectionTitle('Mastery', 'ico-award');
   const diffs = [
     { key: 'easy', label: 'Easy', color: '#16a34a' },
     { key: 'medium', label: 'Medium', color: '#f59e0b' },
     { key: 'hard', label: 'Hard', color: '#dc2626' },
     { key: 'impossible', label: 'Impossible', color: '#8b5cf6' },
   ];
-  const maxCount = Math.max(1, ...diffs.map(d => stats.gamesByDifficulty[d.key] || 0));
+  const masteryWrap = document.createElement('div');
+  masteryWrap.className = 'stats-mastery';
+  const flawlessBy = stats.flawlessByDifficulty || {};
   diffs.forEach(d => {
-    const count = stats.gamesByDifficulty[d.key] || 0;
-    const pct = (count / maxCount) * 100;
+    const count = flawlessBy[d.key] || 0;
+    const stars = getMasteryStars(count);
+    const next = getMasteryNext(count);
+    const prevThreshold = stars === 0 ? 0 : (stars === 1 ? 10 : (stars === 2 ? 50 : 100));
+    const pct = next ? Math.min(100, Math.round(((count - prevThreshold) / (next - prevThreshold)) * 100)) : 100;
     const row = document.createElement('div');
-    row.className = 'stats-bar-row';
-    row.innerHTML = '<div class="stats-bar-label"><span class="dot" style="background:' + d.color + '"></span>' + d.label + '</div>'
-      + '<div class="stats-bar-track"><div class="stats-bar-fill" style="width:' + Math.max(8, pct) + '%;background:' + d.color + '"></div></div>'
-      + '<div class="stats-bar-count">' + count + '</div>';
-    barChart.appendChild(row);
+    row.className = 'mastery-row';
+    row.innerHTML = '<div class="mastery-head"><span class="dot" style="background:' + d.color + '"></span><strong>' + d.label + '</strong>'
+      + '<span class="mastery-stars">' + '\u2605'.repeat(stars) + '<span class="star-empty">' + '\u2606'.repeat(3 - stars) + '</span></span></div>'
+      + '<div class="mastery-progress"><div class="mastery-fill" style="width:' + pct + '%;background:' + d.color + '"></div></div>'
+      + '<div class="mastery-sub">' + count + ' flawless' + (next ? ' \u00b7 ' + count + '/' + next + ' to next star' : ' \u00b7 Mastered') + '</div>';
+    masteryWrap.appendChild(row);
   });
-  content.appendChild(barChart);
+  content.appendChild(masteryWrap);
 
-  const timeTitle = document.createElement('div');
-  timeTitle.className = 'stats-section-title';
-  timeTitle.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24"><use href="#ico-clock"/></svg> Best Times';
-  content.appendChild(timeTitle);
+  // ---- Difficulty funnel ----
+  addSectionTitle('Difficulty Funnel', 'ico-target');
+  const startedBy = stats.startedByDifficulty || {};
+  const funnelWrap = document.createElement('div');
+  funnelWrap.className = 'stats-funnel';
+  diffs.forEach(d => {
+    const started = startedBy[d.key] || 0;
+    const solved = (stats.gamesByDifficulty || {})[d.key] || 0;
+    const conv = started > 0 ? Math.min(100, Math.round((solved / started) * 100)) : 0;
+    const row = document.createElement('div');
+    row.className = 'funnel-row';
+    row.innerHTML = '<div class="funnel-head"><span class="dot" style="background:' + d.color + '"></span><strong>' + d.label + '</strong><span class="funnel-conv">' + conv + '%</span></div>'
+      + '<div class="funnel-bar"><div class="funnel-start" style="width:100%;background:rgba(148,163,184,0.25)"></div>'
+      + '<div class="funnel-solved" style="width:' + conv + '%;background:' + d.color + '"></div></div>'
+      + '<div class="funnel-sub">' + solved + ' solved / ' + started + ' started</div>';
+    funnelWrap.appendChild(row);
+  });
+  content.appendChild(funnelWrap);
+
+  // ---- Personal records ----
+  addSectionTitle('Personal Records', 'ico-trophy');
+  addCardGrid([
+    { icon: 'ico-bolt', label: 'Fastest Solve', value: bestTime > 0 ? formatTime(bestTime) : '--' },
+    { icon: 'ico-fire', label: 'Max Combo', value: 'x' + (stats.maxCombo || 0) },
+    { icon: 'ico-trophy', label: 'Most in a Day', value: String(stats.bestDailyCount || 0) },
+    { icon: 'ico-star', label: 'Flawless Solves', value: String(stats.flawlessCount || 0) },
+    { icon: 'ico-clock', label: 'Time Played', value: formatTime(totalTime) },
+    { icon: 'ico-award', label: 'Longest Streak', value: bestStreak + 'd' },
+  ]);
+
+  // ---- Best times per difficulty ----
+  addSectionTitle('Best Times', 'ico-clock');
   const timeGrid = document.createElement('div');
   timeGrid.className = 'stats-grid';
   diffs.forEach(d => {
@@ -301,6 +475,23 @@ function showStats() {
     timeGrid.innerHTML += '<div class="stat-card"><div class="stat-icon"><span class="dot" style="background:' + d.color + '"></span></div><div class="stat-value">' + (t < Infinity ? formatTime(t) : '--') + '</div><div class="stat-label">' + d.label + '</div></div>';
   });
   content.appendChild(timeGrid);
+
+  // ---- Modes played ----
+  const modeCounts = stats.modeCounts || {};
+  const modeLabels = { classic: 'Classic', zen: 'Zen', hardcore: 'Hardcore', blitz: 'Blitz', rush: 'Puzzle Rush', daily: 'Daily' };
+  const playedModes = Object.keys(modeCounts).filter(k => modeCounts[k] > 0);
+  if (playedModes.length) {
+    addSectionTitle('Modes Played', 'ico-play');
+    const modeGrid = document.createElement('div');
+    modeGrid.className = 'stats-mode-chips';
+    playedModes.sort((a, b) => modeCounts[b] - modeCounts[a]).forEach(k => {
+      const chip = document.createElement('div');
+      chip.className = 'stats-mode-chip';
+      chip.innerHTML = '<strong>' + (modeLabels[k] || k) + '</strong><span>' + modeCounts[k] + '</span>';
+      modeGrid.appendChild(chip);
+    });
+    content.appendChild(modeGrid);
+  }
 
   showPage('page-stats');
 }

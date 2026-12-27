@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ascendoku-v7';
+const CACHE_NAME = 'ascendoku-v8';
 const PRECACHE_URLS = [
   './',
   './index.html',

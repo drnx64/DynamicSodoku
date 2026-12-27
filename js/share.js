@@ -40,6 +40,7 @@
   });
 
   function handleShare(platform) {
+    if (typeof recordFunnelEvent === 'function') recordFunnelEvent('share', { difficulty: (typeof state !== 'undefined' && state.difficulty) || 'easy' });
     var withSource = (platform === 'copy' || platform === 'native') ? null : platform;
     var url = buildUrl(withSource);
     var text = 'Play Ascendoku! Climb the ranks 🧩';
