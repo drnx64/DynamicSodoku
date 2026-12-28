@@ -473,7 +473,7 @@
 }
 
 /* ============ Interactive menu upgrade ============ */
-#page-menu { position: relative; overflow-x: hidden; }
+#page-menu { overflow-x: hidden; }
 #page-menu .deco-bg {
   transform: translate(var(--par-x, 0px), var(--par-y, 0px));
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);

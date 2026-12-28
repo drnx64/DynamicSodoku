@@ -2,6 +2,14 @@
 
 ---
 
+## [ v0.7.11f ]
+
+**⬩ bug fixes**
+
+- prevent narrow-screen pages overflowing right edge
+
+---
+
 ## [ v0.7.11 ]
 
 **⬩ whats new**

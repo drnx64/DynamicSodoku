@@ -55,6 +55,8 @@
 
 .achieve-cat-scroll {
   display: flex;
+  width: 100%;
+  max-width: 100%;
   gap: 6px;
   padding: 10px 16px;
   overflow-x: auto;
