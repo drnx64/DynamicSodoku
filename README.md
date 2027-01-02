@@ -1,5 +1,7 @@
 # Dynamic Sudoku
 
+![Dynamic Sudoku banner: a 9x9 puzzle grid beside the Ascendoku title, difficulty cards, and Rank Journey progress](./assets/dynamic-sudoku-banner.png)
+
 A fully dynamic Sudoku web app with multi-page menu flow, difficulty selection, level/rank progression, daily challenges, streak system, and achievements.
 
 ## Features
